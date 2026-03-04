@@ -1,0 +1,1642 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="OPERATOR">
+<title>OPERATOR PROTOCOL</title>
+<link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@300;400;500;600;700&family=Barlow+Condensed:wght@400;600;700;900&family=Share+Tech+Mono&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#070906;--bg2:#0c0f0b;--s1:#141a12;--s2:#1a2117;--s3:#20291c;
+  --b1:#2c3828;--b2:#38462f;
+  --olive:#556b3c;--ol2:#6b844a;--ol3:#8aa05e;
+  --khaki:#b8a45a;--k2:#d4be72;
+  --g1:#3a7a28;--g2:#52a038;--g3:#78cc55;
+  --rd2:#a03028;--rd3:#c84840;
+  --bl2:#2a5280;--bl3:#50a0d0;
+  --tx:#c8c4b4;--tx2:#7a7868;--tx3:#404038;
+  --mono:'Share Tech Mono',monospace;
+  --th:'Sarabun',sans-serif;
+  --hd:'Barlow Condensed',sans-serif;
+  --sb:env(safe-area-inset-bottom);
+  --st:env(safe-area-inset-top);
+  --nh:62px;
+}
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+body{font-family:var(--th);background:var(--bg);color:var(--tx);min-height:100vh;}
+body.fracture{filter:saturate(0.06) brightness(0.8);}
+
+/* NAV */
+.bnav{position:fixed;bottom:0;left:0;right:0;z-index:200;background:rgba(10,13,9,.97);backdrop-filter:blur(20px);border-top:1px solid var(--b1);padding-bottom:var(--sb);display:flex;}
+.nb{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:8px 2px 10px;background:none;border:none;color:var(--tx3);font-family:var(--th);font-size:.58em;gap:3px;cursor:pointer;transition:.15s;}
+.nb .ic{font-size:1.3em;line-height:1;}
+.nb.on{color:var(--k2);}
+
+/* PAGES */
+.pg{display:none;padding:calc(var(--st) + 14px) 14px calc(var(--nh) + var(--sb) + 16px);}
+.pg.on{display:block;}
+.ph{margin-bottom:18px;padding-bottom:12px;border-bottom:1px solid var(--b1);}
+.ph-tag{font-family:var(--mono);font-size:.56em;color:var(--ol3);letter-spacing:3px;text-transform:uppercase;margin-bottom:4px;}
+.ph-t{font-family:var(--hd);font-size:2em;font-weight:900;color:var(--k2);letter-spacing:3px;text-transform:uppercase;line-height:1;}
+.sec{font-family:var(--mono);font-size:.58em;color:var(--tx2);letter-spacing:2px;text-transform:uppercase;display:flex;align-items:center;gap:8px;margin:16px 0 9px;}
+.sec::after{content:'';flex:1;height:1px;background:linear-gradient(90deg,var(--b2),transparent);}
+
+/* CARDS */
+.card{background:var(--s1);border:1px solid var(--b1);border-radius:6px;padding:14px;}
+
+/* PROFILE */
+.rank-block{background:var(--s2);border:1px solid var(--b2);border-radius:6px;padding:16px;margin-bottom:10px;display:flex;justify-content:space-between;align-items:flex-start;}
+.rk-lbl{font-family:var(--mono);font-size:.58em;color:var(--tx3);letter-spacing:2px;margin-bottom:5px;}
+.rk-val{font-family:var(--hd);font-size:2.2em;font-weight:900;color:var(--k2);letter-spacing:2px;line-height:1;}
+.rk-ch{font-size:.78em;color:var(--tx2);margin-top:4px;font-weight:300;}
+.wk-disp{text-align:right;}
+.wk-num{font-family:var(--hd);font-size:2em;font-weight:700;color:var(--khaki);line-height:1;}
+.wk-sub{font-family:var(--mono);font-size:.52em;color:var(--tx3);margin-top:2px;}
+.wdots{display:flex;gap:5px;justify-content:flex-end;margin-top:5px;}
+.wd{width:14px;height:4px;border-radius:2px;background:var(--s3);}
+.wd.done{background:var(--olive);}
+.wd.cur{background:var(--g3);}
+.wd.deload{background:var(--khaki);}
+.stat5{display:grid;grid-template-columns:repeat(5,1fr);gap:5px;margin-bottom:10px;}
+.sc{background:var(--s2);border:1px solid var(--b1);border-radius:4px;padding:9px 5px;text-align:center;}
+.sv{font-family:var(--hd);font-size:1.4em;font-weight:700;color:var(--k2);line-height:1;}
+.sl{font-family:var(--mono);font-size:.46em;color:var(--tx3);margin-top:2px;}
+.pb-row{display:flex;align-items:center;gap:9px;margin-bottom:7px;}
+.pb-n{font-size:.73em;color:var(--tx2);font-weight:500;flex:0 0 88px;}
+.pb-bg{flex:1;height:5px;background:var(--s3);border-radius:3px;overflow:hidden;}
+.pb-fill{height:100%;border-radius:3px;transition:.6s;}
+.pb-v{font-family:var(--mono);font-size:.58em;color:var(--tx3);width:26px;text-align:right;}
+.tbadge{display:inline-block;padding:3px 10px;border-radius:3px;font-family:var(--mono);font-size:.58em;letter-spacing:2px;border:1px solid;}
+.tr-gr{background:rgba(120,204,85,.1);border-color:rgba(120,204,85,.3);color:var(--g3);}
+.tr-gh{background:rgba(80,160,208,.1);border-color:rgba(80,160,208,.3);color:var(--bl3);}
+.tr-bk{background:rgba(200,72,64,.1);border-color:rgba(200,72,64,.3);color:var(--rd3);}
+.tr-fr{background:rgba(120,100,60,.1);border-color:rgba(120,100,60,.3);color:var(--khaki);}
+.tr-ad{background:rgba(107,132,74,.1);border-color:rgba(107,132,74,.3);color:var(--ol3);}
+.skt{background:var(--s1);border:1px solid var(--b1);border-radius:5px;padding:10px;}
+.sk-r{display:flex;align-items:center;gap:8px;padding:5px 0;border-bottom:1px solid var(--b1);}
+.sk-r:last-child{border-bottom:none;}
+
+/* WORKOUT */
+.wk-top{display:flex;flex-direction:column;gap:7px;margin-bottom:10px;}
+.week-bar{background:var(--s1);border:1px solid var(--b1);border-radius:6px;padding:10px 13px;display:flex;align-items:center;gap:9px;}
+.wb-n{font-family:var(--hd);font-size:1.4em;font-weight:700;color:var(--k2);}
+.wb-i{flex:1;}
+.wb-l{font-family:var(--mono);font-size:.56em;color:var(--tx2);letter-spacing:1px;}
+.wbtns{display:flex;gap:4px;}
+.wbtn{width:28px;height:28px;border-radius:4px;border:1px solid var(--b2);background:var(--s2);color:var(--tx2);font-size:.95em;cursor:pointer;display:flex;align-items:center;justify-content:center;}
+.night-bar{background:var(--s1);border:1px solid var(--b1);border-radius:6px;padding:10px 13px;display:flex;align-items:center;gap:10px;cursor:pointer;}
+.night-bar.on{border-color:var(--rd2);background:rgba(120,32,24,.1);}
+.ni-lbl{flex:1;font-size:.82em;font-weight:500;}
+.tog{width:38px;height:20px;border-radius:10px;background:var(--s3);position:relative;transition:.3s;flex-shrink:0;}
+.tog::after{content:'';position:absolute;top:3px;left:3px;width:14px;height:14px;border-radius:50%;background:var(--tx2);transition:.3s;}
+.night-bar.on .tog{background:var(--rd2);}
+.night-bar.on .tog::after{left:21px;background:#fff;}
+.dflag{background:rgba(184,164,90,.07);border:1px solid var(--khaki);border-radius:5px;padding:7px 11px;margin-bottom:9px;font-family:var(--mono);font-size:.6em;color:var(--k2);display:none;align-items:center;gap:6px;}
+.pdr{display:flex;gap:5px;margin-bottom:7px;flex-wrap:wrap;}
+.pd{flex:1;min-width:50px;padding:7px 3px;border-radius:4px;background:var(--s1);border:1px solid var(--b1);color:var(--tx2);font-size:.72em;font-weight:600;cursor:pointer;text-align:center;line-height:1.35;}
+.pd.on{background:var(--olive);border-color:var(--ol2);color:#fff;}
+.pd.rest{border-style:dashed;color:var(--g2);}
+.pd.rest.on{background:rgba(74,140,53,.18);border-style:solid;border-color:var(--g2);color:var(--g3);}
+.prog-w{background:var(--s1);border:1px solid var(--b1);border-radius:5px;padding:9px 11px;margin-bottom:9px;}
+.prog-top{display:flex;justify-content:space-between;margin-bottom:4px;}
+.prog-l{font-size:.66em;color:var(--tx2);}
+.prog-c{font-family:var(--mono);font-size:.6em;color:var(--khaki);}
+.prog-bg{height:4px;background:var(--s3);border-radius:2px;overflow:hidden;}
+.prog-fill{height:100%;background:linear-gradient(90deg,var(--olive),var(--g3));border-radius:2px;transition:.4s;}
+.rest-bar{display:none;background:rgba(184,164,90,.06);border:1px solid var(--b2);border-radius:5px;padding:8px 11px;margin-bottom:7px;align-items:center;gap:10px;}
+.rest-bar.on{display:flex;}
+.rn{font-family:var(--mono);font-size:1.5em;color:var(--khaki);font-weight:bold;}
+.rsk{padding:5px 11px;border-radius:3px;background:var(--s2);border:1px solid var(--b2);color:var(--tx2);font-size:.63em;cursor:pointer;}
+.exc{background:var(--s1);border:1px solid var(--b1);border-radius:5px;margin-bottom:7px;overflow:hidden;}
+.exc.done{border-color:rgba(74,140,53,.4);background:rgba(74,140,53,.04);}
+.exh{display:flex;align-items:center;gap:9px;padding:10px 11px;}
+.exem{font-size:1.05em;width:24px;text-align:center;flex-shrink:0;}
+.exn{font-size:.86em;font-weight:600;color:var(--tx);}
+.exd{font-size:.68em;color:var(--tx2);margin-top:1px;font-family:var(--mono);}
+.exst{font-family:var(--mono);font-size:.6em;color:var(--tx3);}
+.srow{display:flex;flex-wrap:wrap;gap:5px;padding:0 11px 10px;}
+.sb{width:46px;height:46px;border-radius:4px;border:1px solid var(--b2);background:var(--s2);color:var(--tx2);font-family:var(--hd);font-size:.82em;font-weight:600;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;transition:.12s;touch-action:manipulation;flex-shrink:0;}
+.sb .sn{font-family:var(--mono);font-size:.52em;color:var(--tx3);}
+.sb.ok{background:rgba(74,140,53,.2);border-color:rgba(74,140,53,.5);color:var(--g3);}
+.sb:active{transform:scale(.86);}
+.sb.timed{background:rgba(42,74,106,.18);border-color:rgba(80,160,208,.3);color:var(--bl3);}
+.sb.timed.ok{background:rgba(74,140,53,.2);border-color:rgba(74,140,53,.5);color:var(--g3);}
+.done-card{display:none;background:rgba(74,140,53,.07);border:1px solid rgba(74,140,53,.25);border-radius:5px;padding:14px;text-align:center;margin:8px 0;}
+.done-card.on{display:block;}
+.done-card h3{font-family:var(--hd);font-size:1.35em;color:var(--g3);letter-spacing:2px;margin-bottom:3px;}
+.rst-btn{width:100%;padding:8px;border-radius:3px;background:var(--s2);border:1px solid var(--b2);color:var(--tx2);font-size:.66em;letter-spacing:1px;cursor:pointer;margin-top:5px;}
+
+/* GtG FAB */
+.gfab{position:fixed;bottom:calc(var(--nh) + var(--sb) + 12px);right:14px;z-index:150;background:var(--olive);border:none;border-radius:50%;width:52px;height:52px;display:none;flex-direction:column;align-items:center;justify-content:center;box-shadow:0 4px 18px rgba(0,0,0,.6);cursor:pointer;}
+.gfab.on{display:flex;}
+.gfab:active{transform:scale(.9);}
+.gfc{font-family:var(--hd);font-size:1em;color:#fff;font-weight:700;line-height:1;}
+.gfl{font-family:var(--mono);font-size:.38em;color:rgba(255,255,255,.7);}
+.gpan{position:fixed;bottom:calc(var(--nh) + var(--sb) + 74px);right:14px;z-index:149;background:var(--s2);border:1px solid var(--b2);border-radius:7px;padding:13px;width:190px;display:none;box-shadow:0 8px 24px rgba(0,0,0,.7);}
+.gpan.on{display:block;}
+.gpan h4{font-family:var(--mono);font-size:.58em;color:var(--khaki);letter-spacing:2px;margin-bottom:8px;}
+.gbig{font-family:var(--hd);font-size:2.1em;color:var(--g3);font-weight:700;text-align:center;line-height:1;}
+.gtl{font-family:var(--mono);font-size:.56em;color:var(--tx3);text-align:center;margin-top:2px;}
+.gbg{height:4px;background:var(--s3);border-radius:2px;margin:6px 0;overflow:hidden;}
+.gbar{height:100%;background:linear-gradient(90deg,var(--olive),var(--g3));border-radius:2px;transition:.4s;}
+.gbtns{display:flex;gap:5px;margin-top:6px;}
+.gadd{flex:2;padding:8px;border-radius:3px;background:var(--olive);border:none;color:#fff;font-size:.78em;cursor:pointer;}
+.grst{flex:1;padding:8px;border-radius:3px;background:var(--s3);border:1px solid var(--b2);color:var(--tx2);font-family:var(--mono);font-size:.65em;cursor:pointer;}
+.gtr{display:flex;align-items:center;gap:5px;margin-top:5px;font-size:.63em;color:var(--tx3);}
+.gti{flex:1;background:var(--bg);border:1px solid var(--b1);border-radius:3px;color:var(--tx);font-family:var(--mono);font-size:.88em;padding:3px 5px;text-align:center;}
+
+/* HOLD MODAL */
+.hmod{position:fixed;inset:0;z-index:500;background:rgba(0,0,0,.92);backdrop-filter:blur(14px);display:none;flex-direction:column;align-items:center;justify-content:center;padding:28px;}
+.hmod.on{display:flex;}
+.hn{font-family:var(--hd);font-size:1.15em;color:var(--k2);letter-spacing:2px;margin-bottom:4px;text-align:center;}
+.hsi{font-family:var(--mono);font-size:.6em;color:var(--tx3);margin-bottom:20px;}
+.ring-w{position:relative;width:190px;height:190px;margin-bottom:16px;}
+.ring-w svg{transform:rotate(-90deg);}
+.ring-c{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;}
+.rt{font-family:var(--mono);font-size:2.8em;font-weight:bold;line-height:1;}
+.rst2{font-family:var(--mono);font-size:.56em;color:var(--tx3);letter-spacing:2px;margin-top:3px;}
+.hacts{display:flex;gap:9px;width:100%;max-width:250px;}
+.hgo{flex:2;padding:12px;border-radius:4px;background:var(--olive);border:none;color:#fff;font-family:var(--hd);font-size:.88em;letter-spacing:2px;cursor:pointer;}
+.hcl{flex:1;padding:12px;border-radius:4px;background:var(--s2);border:1px solid var(--b2);color:var(--tx2);font-family:var(--mono);font-size:.72em;cursor:pointer;}
+
+/* HANDLER */
+.h-ov{position:fixed;inset:0;z-index:1000;background:rgba(0,0,0,.93);backdrop-filter:blur(18px);display:none;flex-direction:column;align-items:center;justify-content:center;padding:36px 24px;}
+.h-ov.on{display:flex;}
+.h-pre{font-family:var(--mono);font-size:.62em;color:var(--tx3);letter-spacing:3px;margin-bottom:18px;}
+.h-msg{max-width:440px;width:100%;text-align:center;font-family:var(--hd);font-size:1.5em;font-weight:300;color:var(--tx);line-height:1.6;border-top:1px solid var(--b2);border-bottom:1px solid var(--b2);padding:24px 0;margin-bottom:24px;min-height:100px;}
+.hcur{display:inline-block;width:2px;height:.85em;background:var(--khaki);animation:bl .75s step-end infinite;vertical-align:text-bottom;margin-left:2px;}
+@keyframes bl{0%,100%{opacity:1}50%{opacity:0}}
+.h-ack{font-family:var(--mono);font-size:.66em;letter-spacing:2px;color:var(--tx3);background:none;border:1px solid var(--b2);padding:10px 24px;cursor:pointer;}
+.h-stat{font-family:var(--mono);font-size:.56em;color:var(--ol3);letter-spacing:2px;margin-top:12px;}
+
+/* EVENT MODAL */
+.ev-mod{position:fixed;inset:0;z-index:800;background:rgba(0,0,0,.9);backdrop-filter:blur(16px);display:none;flex-direction:column;align-items:center;justify-content:center;padding:28px 20px;}
+.ev-mod.on{display:flex;}
+.ev-tag{font-family:var(--mono);font-size:.58em;color:var(--ol3);letter-spacing:3px;margin-bottom:11px;}
+.ev-ttl{font-family:var(--hd);font-size:1.2em;font-weight:700;color:var(--k2);letter-spacing:1px;margin-bottom:7px;text-align:center;}
+.ev-desc{font-size:.83em;color:var(--tx);text-align:center;line-height:1.7;margin-bottom:20px;max-width:360px;font-weight:300;}
+.ev-opts{display:flex;flex-direction:column;gap:7px;width:100%;max-width:360px;}
+.ev-opt{padding:12px 14px;border-radius:5px;background:var(--s2);border:1px solid var(--b2);color:var(--tx);font-size:.82em;cursor:pointer;text-align:left;line-height:1.45;}
+.ev-opt-im{display:block;font-family:var(--mono);font-size:.62em;margin-top:3px;}
+
+/* INTEL / AI */
+.im{background:var(--s1);border-left:3px solid var(--b2);padding:10px 13px;border-radius:0 5px 5px 0;margin-bottom:6px;}
+.im.crit{border-left-color:var(--rd2);}
+.im.mile{border-left-color:var(--g2);}
+.im.phase{border-left-color:var(--khaki);}
+.im-meta{font-family:var(--mono);font-size:.55em;color:var(--tx3);letter-spacing:1px;margin-bottom:3px;}
+.im-txt{font-family:var(--hd);font-size:.9em;color:var(--tx);font-weight:300;line-height:1.5;}
+.ai-box{background:var(--s1);border:1px solid var(--b2);border-radius:6px;padding:14px;margin-bottom:10px;}
+.ai-gen{width:100%;padding:13px;border-radius:5px;background:linear-gradient(135deg,var(--olive),var(--g1));border:none;color:#fff;font-size:.88em;font-weight:600;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:7px;}
+.ai-gen:disabled{opacity:.5;}
+.ai-load{display:none;text-align:center;padding:18px;}
+.dot{display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--ol3);margin:0 3px;animation:pulse 1.2s ease-in-out infinite;}
+.dot:nth-child(2){animation-delay:.2s;}
+.dot:nth-child(3){animation-delay:.4s;}
+@keyframes pulse{0%,80%,100%{transform:scale(.7);opacity:.4}40%{transform:scale(1);opacity:1}}
+.ai-res{display:none;margin-top:11px;}
+.ai-res.on{display:block;}
+.ai-sec{margin-bottom:12px;}
+.ai-sec-t{font-family:var(--mono);font-size:.58em;color:var(--ol3);letter-spacing:2px;margin-bottom:6px;}
+.ai-txt{font-size:.8em;color:var(--tx);line-height:1.7;font-weight:300;}
+.ag-grid{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-bottom:9px;}
+.ag{background:var(--s2);border:1px solid var(--b1);border-radius:4px;padding:9px 8px;}
+.ag-l{font-family:var(--mono);font-size:.55em;color:var(--tx3);letter-spacing:1px;margin-bottom:3px;}
+.ag-v{font-size:.79em;font-weight:600;}
+.ag-ok{color:var(--g3);}.ag-warn{color:var(--khaki);}.ag-crit{color:var(--rd3);}
+.rep-card{background:var(--s1);border:1px solid var(--b2);border-radius:6px;padding:16px;margin-bottom:10px;}
+.rep-h{display:flex;justify-content:space-between;align-items:flex-start;border-bottom:1px solid var(--b1);padding-bottom:9px;margin-bottom:12px;flex-wrap:wrap;gap:3px;}
+.rep-t{font-family:var(--hd);font-size:.92em;color:var(--k2);letter-spacing:2px;}
+.rep-d{font-family:var(--mono);font-size:.55em;color:var(--tx3);}
+.rep-attrs{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-bottom:10px;}
+.ra-l{font-family:var(--mono);font-size:.55em;color:var(--tx3);letter-spacing:1px;margin-bottom:2px;}
+.ra-v{font-size:.8em;font-weight:600;}
+.ra-v.st{color:var(--g3);}.ra-v.md{color:var(--khaki);}.ra-v.cr{color:var(--rd3);}
+
+/* STATS */
+.s2col{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-bottom:9px;}
+.sf-r{display:flex;align-items:center;gap:5px;margin-bottom:6px;}
+.sf-ic{width:18px;text-align:center;font-size:.82em;flex-shrink:0;}
+.sf-lb{flex:1;font-size:.7em;color:var(--tx2);font-weight:500;}
+.sf-in{background:var(--bg2);border:1px solid var(--b1);border-radius:3px;color:var(--tx);font-family:var(--mono);font-size:.76em;padding:5px 6px;width:76px;text-align:right;}
+.sf-un{font-family:var(--mono);font-size:.56em;color:var(--tx3);width:20px;}
+.diff-g{display:grid;grid-template-columns:repeat(3,1fr);gap:5px;margin-bottom:9px;}
+.di{background:var(--s2);border:1px solid var(--b1);border-radius:4px;padding:8px 6px;text-align:center;}
+.di-l{font-family:var(--mono);font-size:.52em;color:var(--tx3);letter-spacing:.5px;margin-bottom:2px;}
+.di-v{font-family:var(--hd);font-size:1.05em;font-weight:600;}
+.di-c{font-family:var(--mono);font-size:.52em;margin-top:2px;}
+.up{color:var(--g3);}.dn{color:var(--rd3);}.nt{color:var(--tx3);}
+.btn-r{display:flex;gap:6px;flex-wrap:wrap;align-items:center;}
+.btn{padding:9px 16px;border-radius:4px;font-size:.76em;font-weight:600;cursor:pointer;border:none;}
+.btn-p{background:var(--olive);color:#fff;}
+.btn-s{background:var(--s2);color:var(--tx2);border:1px solid var(--b2);}
+.toast{display:none;background:rgba(74,140,53,.12);border:1px solid rgba(74,140,53,.3);border-radius:3px;padding:5px 10px;font-family:var(--mono);font-size:.6em;color:var(--g3);}
+.he{background:var(--s1);border:1px solid var(--b1);border-radius:4px;padding:9px 11px;margin-bottom:4px;}
+.he-d{font-family:var(--mono);font-size:.56em;color:var(--tx3);margin-bottom:3px;}
+.he-vs{display:flex;flex-wrap:wrap;gap:5px;}
+.he-v{background:var(--s2);border-radius:3px;padding:2px 6px;font-family:var(--mono);font-size:.6em;color:var(--tx2);}
+
+/* AAR */
+.aar-lbl{font-size:.7em;color:var(--tx2);font-weight:600;display:block;margin-bottom:4px;}
+.aar-ta{width:100%;background:var(--bg2);border:1px solid var(--b1);border-radius:4px;color:var(--tx);font-family:var(--th);font-size:.83em;padding:8px 10px;resize:vertical;min-height:64px;margin-bottom:11px;}
+.aar-ta:focus{outline:none;border-color:var(--ol2);}
+.rdots{display:flex;gap:4px;flex-wrap:wrap;}
+.rdot{width:25px;height:25px;border-radius:3px;border:1px solid var(--b2);background:var(--s2);cursor:pointer;display:flex;align-items:center;justify-content:center;font-family:var(--mono);font-size:.68em;color:var(--tx3);}
+.rdot.on{background:var(--olive);border-color:var(--ol2);color:#fff;}
+.aar-save{width:100%;padding:11px;border-radius:4px;background:var(--olive);border:none;color:#fff;font-size:.86em;font-weight:600;cursor:pointer;margin-top:9px;}
+.aar-e{background:var(--s1);border:1px solid var(--b1);border-radius:4px;padding:10px 11px;margin-bottom:5px;}
+.ae-d{font-family:var(--mono);font-size:.56em;color:var(--tx3);}
+.ae-r{font-family:var(--mono);font-size:.58em;color:var(--ol3);float:right;}
+.ae-g{font-size:.78em;color:var(--g2);margin-top:2px;}
+.ae-b{font-size:.78em;color:var(--rd3);margin-top:2px;}
+.ae-y{font-size:.78em;color:var(--khaki);margin-top:2px;}
+
+/* PLAN */
+.ph-card{background:var(--s1);border:1px solid var(--b1);border-left:3px solid;border-radius:0 5px 5px 0;padding:12px 13px;margin-bottom:7px;}
+.ph-card.pc1{border-left-color:var(--bl2);}
+.ph-card.pc2{border-left-color:var(--khaki);}
+.ph-card.pc3{border-left-color:var(--rd2);}
+.tw{overflow-x:auto;border-radius:4px;border:1px solid var(--b1);margin:6px 0 10px;}
+table{width:100%;border-collapse:collapse;font-size:.74em;}
+thead th{background:var(--s2);color:var(--khaki);padding:6px 8px;text-align:left;font-weight:600;font-size:.86em;white-space:nowrap;}
+tbody td{padding:6px 8px;border-top:1px solid var(--b1);color:var(--tx);vertical-align:top;}
+.td-k{font-weight:700;color:var(--k2);white-space:nowrap;}
+
+/* WATER */
+.w-hero{background:linear-gradient(135deg,rgba(30,58,90,.45),rgba(20,33,61,.3));border:1px solid rgba(80,160,208,.25);border-radius:8px;padding:16px;margin-bottom:10px;text-align:center;}
+.w-ring-w{position:relative;width:150px;height:150px;margin:0 auto 9px;}
+.w-ring-w svg{transform:rotate(-90deg);}
+.w-ctr{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;}
+.w-pct{font-family:var(--hd);font-size:2.1em;font-weight:900;color:var(--bl3);line-height:1;}
+.w-pct-l{font-family:var(--mono);font-size:.5em;color:var(--tx3);letter-spacing:1px;margin-top:1px;}
+.w-tot{font-family:var(--hd);font-size:1.3em;color:var(--tx);font-weight:600;margin-bottom:2px;}
+.w-glbl{font-family:var(--mono);font-size:.58em;color:var(--tx3);letter-spacing:1px;}
+.w-done{background:rgba(80,160,208,.1);border:1px solid rgba(80,160,208,.3);border-radius:5px;padding:8px;text-align:center;font-size:.78em;color:var(--bl3);display:none;margin-bottom:9px;}
+.w-done.on{display:block;}
+.w-pre{display:grid;grid-template-columns:repeat(4,1fr);gap:5px;margin-bottom:7px;}
+.wp{padding:9px 3px;border-radius:5px;background:rgba(42,82,128,.15);border:1px solid rgba(80,160,208,.2);color:var(--bl3);font-family:var(--hd);font-size:.82em;font-weight:700;cursor:pointer;text-align:center;touch-action:manipulation;}
+.wp:active{transform:scale(.88);}
+.w-custom{display:flex;gap:5px;margin-bottom:9px;}
+.w-in{flex:1;background:var(--bg2);border:1px solid var(--b1);border-radius:4px;color:var(--tx);font-family:var(--mono);font-size:.8em;padding:8px;text-align:center;}
+.w-unit{padding:8px 10px;border-radius:4px;background:var(--s2);border:1px solid var(--b2);color:var(--tx2);font-family:var(--mono);font-size:.68em;cursor:pointer;}
+.w-unit.on{background:var(--bl2);border-color:var(--bl3);color:#fff;}
+.w-add{padding:8px 14px;border-radius:4px;background:var(--bl2);border:none;color:#fff;font-size:.8em;font-weight:600;cursor:pointer;}
+.w-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:5px;margin-bottom:9px;}
+.wsr{background:var(--s2);border:1px solid var(--b1);border-radius:4px;padding:8px 6px;text-align:center;}
+.wsr-v{font-family:var(--hd);font-size:1.05em;font-weight:700;color:var(--bl3);line-height:1;}
+.wsr-l{font-family:var(--mono);font-size:.5em;color:var(--tx3);margin-top:2px;}
+.w-log{max-height:190px;overflow-y:auto;}
+.wle{display:flex;align-items:center;gap:7px;padding:6px 0;border-bottom:1px solid var(--b1);}
+.wle:last-child{border-bottom:none;}
+.wle-t{font-family:var(--mono);font-size:.56em;color:var(--tx3);width:38px;flex-shrink:0;}
+.wle-a{font-family:var(--hd);font-size:.88em;color:var(--bl3);font-weight:600;min-width:55px;}
+.wle-bg{flex:1;height:3px;background:var(--s3);border-radius:2px;overflow:hidden;}
+.wle-fill{height:100%;background:var(--bl2);border-radius:2px;}
+.wle-del{font-family:var(--mono);font-size:.72em;color:var(--tx3);cursor:pointer;padding:2px 5px;border-radius:3px;background:var(--s2);border:none;}
+
+/* GRAPH — pure SVG, no Chart.js */
+.g-tabs{display:flex;gap:0;background:var(--s2);border:1px solid var(--b1);border-radius:5px;overflow:hidden;margin-bottom:9px;}
+.gtab{flex:1;padding:9px 2px;background:none;border:none;color:var(--tx2);font-family:var(--mono);font-size:.55em;letter-spacing:.3px;cursor:pointer;text-align:center;text-transform:uppercase;}
+.gtab.on{background:var(--olive);color:#fff;}
+.g-per{display:flex;gap:5px;margin-bottom:9px;flex-wrap:wrap;}
+.gper{padding:6px 11px;border-radius:3px;background:var(--s2);border:1px solid var(--b1);color:var(--tx2);font-family:var(--mono);font-size:.58em;cursor:pointer;}
+.gper.on{background:var(--s3);border-color:var(--b2);color:var(--k2);}
+.chart-box{background:var(--s1);border:1px solid var(--b1);border-radius:6px;padding:11px;margin-bottom:9px;}
+.chart-box-l{font-family:var(--mono);font-size:.54em;color:var(--tx3);letter-spacing:2px;text-transform:uppercase;margin-bottom:7px;}
+.g-summ{display:grid;grid-template-columns:repeat(3,1fr);gap:5px;margin-bottom:9px;}
+.gs{background:var(--s2);border:1px solid var(--b1);border-radius:4px;padding:8px 6px;text-align:center;}
+.gs-v{font-family:var(--hd);font-size:1.05em;font-weight:700;line-height:1;}
+.gs-l{font-family:var(--mono);font-size:.5em;color:var(--tx3);margin-top:2px;}
+.gs-c{font-family:var(--mono);font-size:.52em;margin-top:2px;}
+.nodata{font-family:var(--mono);font-size:.65em;color:var(--tx3);padding:30px;text-align:center;}
+.sf-cmp-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:5px;}
+.sf-c{background:var(--s2);border:1px solid var(--b1);border-radius:4px;padding:8px 6px;text-align:center;}
+.sf-c-l{font-family:var(--mono);font-size:.5em;color:var(--tx3);margin-bottom:3px;text-transform:uppercase;}
+.sf-c-v{font-family:var(--hd);font-size:1.1em;font-weight:700;color:var(--k2);line-height:1;}
+.sf-c-s{font-family:var(--mono);font-size:.48em;color:var(--tx3);margin-top:2px;}
+
+/* MORE MENU */
+#more-menu{display:none;position:fixed;bottom:calc(var(--nh) + var(--sb));left:0;right:0;z-index:190;background:rgba(10,13,9,.97);backdrop-filter:blur(20px);border-top:1px solid var(--b2);padding:9px 11px 7px;}
+</style>
+  <link rel="manifest" href="manifest.json">
+  <meta name="theme-color" content="#070906">
+  <link rel="apple-touch-icon" href="icon.png">
+</head>
+<body>
+
+<!-- HANDLER -->
+<div class="h-ov" id="h-ov">
+  <div class="h-pre">// ข้อความจาก HANDLER</div>
+  <div class="h-msg" id="h-msg"><span class="hcur"></span></div>
+  <button class="h-ack" onclick="dimH()">[ รับทราบ ]</button>
+  <div class="h-stat" id="h-stat"></div>
+</div>
+
+<!-- EVENT MODAL -->
+<div class="ev-mod" id="ev-mod">
+  <div class="ev-tag" id="ev-tag">// เหตุการณ์</div>
+  <div class="ev-ttl" id="ev-ttl"></div>
+  <div class="ev-desc" id="ev-desc"></div>
+  <div class="ev-opts" id="ev-opts"></div>
+</div>
+
+<!-- GtG FAB -->
+<button class="gfab" id="gfab" onclick="tgtg()">
+  <span class="gfc" id="gfc">0</span>
+  <span class="gfl">GtG</span>
+</button>
+<div class="gpan" id="gpan">
+  <h4>⬆ นับ Pull-up GtG</h4>
+  <div class="gbig" id="gbig">0</div>
+  <div class="gtl" id="gtl">เป้า: 50/วัน</div>
+  <div class="gbg"><div class="gbar" id="gbar"></div></div>
+  <div class="gbtns">
+    <button class="gadd" onclick="agtg()">+ เพิ่ม</button>
+    <button class="grst" onclick="rgtg()">รีเซ็ต</button>
+  </div>
+  <div class="gtr"><span>เป้า:</span><input class="gti" id="gti" type="number" value="50" onchange="sgtgt()"><span>ครั้ง</span></div>
+</div>
+
+<!-- HOLD TIMER -->
+<div class="hmod" id="hmod">
+  <div class="hn" id="hn">PLANK</div>
+  <div class="hsi" id="hsi">เซ็ต 1/3 · 30วิ</div>
+  <div class="ring-w">
+    <svg width="190" height="190" viewBox="0 0 190 190">
+      <circle fill="none" stroke="var(--s3)" stroke-width="13" cx="95" cy="95" r="81"/>
+      <circle fill="none" stroke-width="13" stroke-linecap="round" id="rf" cx="95" cy="95" r="81" stroke="var(--g3)" stroke-dasharray="509" stroke-dashoffset="0"/>
+    </svg>
+    <div class="ring-c"><div class="rt" id="rt">0:30</div><div class="rst2" id="rst2">พร้อม</div></div>
+  </div>
+  <div class="hacts">
+    <button class="hgo" id="hgo" onclick="hstart()">เริ่ม</button>
+    <button class="hcl" onclick="hclose()">ปิด</button>
+  </div>
+</div>
+
+<!-- ══ PAGE: PROFILE ══ -->
+<div class="pg on" id="p-prof">
+  <div class="ph"><div class="ph-tag">// ข้อมูลปฏิบัติการ</div><h2 class="ph-t">ข้อมูลผู้ปฏิบัติการ</h2></div>
+  <div class="rank-block">
+    <div><div class="rk-lbl">ยศปัจจุบัน</div><div class="rk-val" id="op-rk">พลเรือน</div><div class="rk-ch" id="op-ch">บทที่ 1 — สร้างร่างกายใหม่</div></div>
+    <div class="wk-disp"><div class="rk-lbl" style="text-align:right">สัปดาห์</div><div class="wk-num" id="op-w">1</div><div class="wk-sub">/ 52 สัปดาห์</div><div class="wdots" id="op-wd"></div></div>
+  </div>
+  <div class="stat5">
+    <div class="sc"><div class="sv" id="sp-w">96</div><div class="sl">กก.</div></div>
+    <div class="sc"><div class="sv" id="sp-pu">10</div><div class="sl">Push</div></div>
+    <div class="sc"><div class="sv" id="sp-pl">0</div><div class="sl">Pull</div></div>
+    <div class="sc"><div class="sv" id="sp-si">25</div><div class="sl">Sit-up</div></div>
+    <div class="sc"><div class="sv" id="sp-pa">—</div><div class="sl">เพซ/กม.</div></div>
+  </div>
+  <div class="sec">กราฟพลังจิต (Radar)</div>
+  <div class="chart-box" style="margin-bottom:10px;">
+    <svg id="radar-svg" width="100%" viewBox="0 0 280 240" style="display:block;max-height:240px;"></svg>
+  </div>
+  <div class="sec">คุณลักษณะจิตใจ</div>
+  <div class="pb-row"><span class="pb-n">ความมุ่งมั่น</span><div class="pb-bg"><div class="pb-fill" id="pb-resolve" style="width:50%;background:#52a038"></div></div><span class="pb-v" id="pv-resolve">50</span></div>
+  <div class="pb-row"><span class="pb-n">ระเบียบวินัย</span><div class="pb-bg"><div class="pb-fill" id="pb-discipline" style="width:50%;background:#b8a45a"></div></div><span class="pb-v" id="pv-discipline">50</span></div>
+  <div class="pb-row"><span class="pb-n">ทนต่อความกดดัน</span><div class="pb-bg"><div class="pb-fill" id="pb-stress" style="width:50%;background:#50a0d0"></div></div><span class="pb-v" id="pv-stress">50</span></div>
+  <div class="pb-row"><span class="pb-n">การปรับตัว</span><div class="pb-bg"><div class="pb-fill" id="pb-adapt" style="width:50%;background:#8aa05e"></div></div><span class="pb-v" id="pv-adapt">50</span></div>
+  <div class="pb-row"><span class="pb-n">ควบคุมอีโก้</span><div class="pb-bg"><div class="pb-fill" id="pb-ego" style="width:50%;background:#d4be72"></div></div><span class="pb-v" id="pv-ego">50</span></div>
+  <div class="sec" style="margin-top:13px">บุคลิกภาพปัจจุบัน</div>
+  <div style="display:flex;flex-wrap:wrap;gap:7px;margin-bottom:9px;">
+    <span class="tbadge tr-fr" id="at">FRAGILE</span>
+    <span class="tbadge" id="ht" style="display:none;background:rgba(200,180,100,.12);border:1px solid var(--khaki);color:var(--k2);">REBUILT</span>
+  </div>
+  <div class="sec">ต้นไม้ทักษะ — Pull-up</div>
+  <div class="skt" id="skt"></div>
+</div>
+
+<!-- ══ PAGE: WORKOUT ══ -->
+<div class="pg" id="p-wk">
+  <div class="ph"><div class="ph-tag">// ภารกิจประจำวัน</div><h2 class="ph-t">ฝึกวันนี้</h2></div>
+  <div class="wk-top">
+    <div class="week-bar">
+      <span class="wb-n" id="wk-n">W1</span>
+      <div class="wb-i"><div class="wb-l" id="wk-l">สัปดาห์ 1 / 52</div><div class="wdots" id="wk-dd" style="margin-top:4px;justify-content:flex-start;display:flex;"></div></div>
+      <div class="wbtns"><button class="wbtn" onclick="cw(-1)">−</button><button class="wbtn" onclick="cw(1)">+</button></div>
+    </div>
+    <div class="night-bar" id="nb" onclick="tnight()"><span style="font-size:1.1em">🌙</span><div class="ni-lbl">โหมดเวรดึก</div><div class="tog"></div></div>
+  </div>
+  <div class="dflag" id="dflag">⚡ สัปดาห์ Deload — ลด volume 50%</div>
+  <div id="n-ov" style="display:none">
+    <div style="background:rgba(120,32,24,.1);border:1px solid var(--rd2);border-radius:5px;padding:12px;margin-bottom:9px;text-align:center;">
+      <div style="font-size:.88em;font-weight:700;color:var(--rd3);margin-bottom:4px;">🌙 เวรดึก — งดฝึกหลัก</div>
+      <div style="font-size:.7em;color:var(--tx2);line-height:1.6;">ร่างกายที่อ่อนเพลียฝึกแล้วได้แค่บาดเจ็บ</div>
+    </div>
+    <div class="exc">
+      <div class="exh"><div class="exem">🧘</div><div style="flex:1"><div class="exn">Mobility 10 นาที</div><div class="exd">ไหล่ · หลัง · สะโพก</div></div><div class="exst" id="ns-s">0/1</div></div>
+      <div class="srow"><button class="sb" id="ns-b" onclick="tnsmob()"><span class="sn">S1</span></button></div>
+    </div>
+  </div>
+  <div id="nwk">
+    <div class="sec" style="margin-top:0">เฟส</div>
+    <div class="pdr" id="ps">
+      <div class="pd on" onclick="selP(1,this)">P1<br><small style="font-family:var(--mono);font-size:.7em">ม.1-3</small></div>
+      <div class="pd" onclick="selP(2,this)">P2<br><small style="font-family:var(--mono);font-size:.7em">ม.4-6</small></div>
+      <div class="pd" onclick="selP(3,this)">P3<br><small style="font-family:var(--mono);font-size:.7em">ม.7-12</small></div>
+    </div>
+    <div class="sec">วัน</div>
+    <div class="pdr" id="ds"></div>
+    <div class="prog-w"><div class="prog-top"><span class="prog-l">ความคืบหน้า</span><span class="prog-c" id="pc">0 / 0</span></div><div class="prog-bg"><div class="prog-fill" id="pf"></div></div></div>
+    <div class="rest-bar" id="rb"><div><div style="font-family:var(--mono);font-size:.55em;color:var(--tx3);">พัก</div><div class="rn" id="rn">1:30</div></div><div style="flex:1;font-size:.73em;color:var(--tx2);">วินาทีที่เหลือ</div><button class="rsk" onclick="skrest()">ข้าม</button></div>
+    <div id="exc"></div>
+    <div class="done-card" id="db"><h3 id="dt">เสร็จแล้ว! ✓</h3><p style="font-family:var(--mono);font-size:.62em;color:var(--tx2);margin-top:3px;" id="dm">ครบทุกเซ็ต</p></div>
+    <button class="rst-btn" onclick="rwk()">⟳ รีเซ็ต session นี้</button>
+  </div>
+</div>
+
+<!-- ══ PAGE: INTEL / AI ══ -->
+<div class="pg" id="p-intel">
+  <div class="ph"><div class="ph-tag">// HANDLER TRANSMISSIONS</div><h2 class="ph-t">Intel</h2></div>
+  <div class="sec">AI วิเคราะห์ & ออกแบบตาราง</div>
+  <div class="ai-box">
+    <div style="display:flex;align-items:center;gap:9px;margin-bottom:11px;">
+      <div style="font-size:1.3em">🧠</div>
+      <div><div style="font-size:.86em;font-weight:600;color:var(--k2);">ประเมินและออกแบบตารางสัปดาห์ถัดไป</div><div style="font-family:var(--mono);font-size:.58em;color:var(--tx2);margin-top:1px;">วิเคราะห์จาก stats, psych, AAR จริง</div></div>
+    </div>
+    <button class="ai-gen" id="ai-btn" onclick="runAI()"><span>⚡</span> วิเคราะห์และสร้างตาราง</button>
+    <div class="ai-load" id="ai-load"><div style="font-family:var(--mono);font-size:.63em;color:var(--tx3);margin-bottom:9px;">HANDLER กำลังประเมิน...</div><div><span class="dot"></span><span class="dot"></span><span class="dot"></span></div></div>
+    <div class="ai-res" id="ai-res"></div>
+  </div>
+  <div class="sec">ข้อความจาก HANDLER</div>
+  <div id="im-list"><div class="im phase"><div class="im-meta">// สัปดาห์ 1 · เริ่มต้น</div><div class="im-txt">"ผมไม่สนว่าคุณอยากเป็นอะไร<br>ผมสนว่าคุณทำได้แค่ไหน"</div></div></div>
+  <div class="sec">รายงานจิตวิทยาประจำเดือน</div>
+  <button class="btn btn-p" onclick="genRep()" style="width:100%;margin-bottom:9px;">สร้างรายงาน</button>
+  <div id="rep"></div>
+</div>
+
+<!-- ══ PAGE: STATS ══ -->
+<div class="pg" id="p-stats">
+  <div class="ph"><div class="ph-tag">// บันทึกสถิติ</div><h2 class="ph-t">สถิติ</h2></div>
+  <div class="s2col">
+    <div class="card" style="padding:11px;">
+      <div style="font-family:var(--mono);font-size:.56em;color:var(--g3);letter-spacing:1px;margin-bottom:8px;">▶ ปัจจุบัน <span id="cd" style="color:var(--tx3)"></span></div>
+      <div class="sf-r"><div class="sf-ic">⚖</div><div class="sf-lb">น้ำหนัก</div><input class="sf-in" id="c-weight" type="number" step=".1" placeholder="96.0"><span class="sf-un">กก.</span></div>
+      <div class="sf-r"><div class="sf-ic">💪</div><div class="sf-lb">Push</div><input class="sf-in" id="c-push" type="number" placeholder="10"><span class="sf-un">ครั้ง</span></div>
+      <div class="sf-r"><div class="sf-ic">⬆</div><div class="sf-lb">Pull</div><input class="sf-in" id="c-pull" type="number" placeholder="0"><span class="sf-un">ครั้ง</span></div>
+      <div class="sf-r"><div class="sf-ic">🏋</div><div class="sf-lb">Sit-up</div><input class="sf-in" id="c-sit" type="number" placeholder="25"><span class="sf-un">ครั้ง</span></div>
+      <div class="sf-r"><div class="sf-ic">🏃</div><div class="sf-lb">เพซ</div><input class="sf-in" id="c-pace" type="text" placeholder="7:30"><span class="sf-un">m/km</span></div>
+      <div class="sf-r"><div class="sf-ic">🏊</div><div class="sf-lb">ว่าย</div><input class="sf-in" id="c-swim" type="number" placeholder="0"><span class="sf-un">ม.</span></div>
+      <div class="sf-r"><div class="sf-ic">📦</div><div class="sf-lb">AMRAP</div><input class="sf-in" id="c-amrap" type="number" step=".5" placeholder="0"><span class="sf-un">รอบ</span></div>
+    </div>
+    <div class="card" style="padding:11px;">
+      <div style="font-family:var(--mono);font-size:.56em;color:var(--tx3);letter-spacing:1px;margin-bottom:8px;">◀ ก่อนหน้า <span id="pd"></span></div>
+      <div class="sf-r"><div class="sf-ic">⚖</div><div class="sf-lb">น้ำหนัก</div><input class="sf-in" id="p-weight" type="number" step=".1" placeholder="—"><span class="sf-un">กก.</span></div>
+      <div class="sf-r"><div class="sf-ic">💪</div><div class="sf-lb">Push</div><input class="sf-in" id="p-push" type="number" placeholder="—"><span class="sf-un">ครั้ง</span></div>
+      <div class="sf-r"><div class="sf-ic">⬆</div><div class="sf-lb">Pull</div><input class="sf-in" id="p-pull" type="number" placeholder="—"><span class="sf-un">ครั้ง</span></div>
+      <div class="sf-r"><div class="sf-ic">🏋</div><div class="sf-lb">Sit-up</div><input class="sf-in" id="p-sit" type="number" placeholder="—"><span class="sf-un">ครั้ง</span></div>
+      <div class="sf-r"><div class="sf-ic">🏃</div><div class="sf-lb">เพซ</div><input class="sf-in" id="p-pace" type="text" placeholder="—"><span class="sf-un">m/km</span></div>
+      <div class="sf-r"><div class="sf-ic">🏊</div><div class="sf-lb">ว่าย</div><input class="sf-in" id="p-swim" type="number" placeholder="—"><span class="sf-un">ม.</span></div>
+      <div class="sf-r"><div class="sf-ic">📦</div><div class="sf-lb">AMRAP</div><input class="sf-in" id="p-amrap" type="number" step=".5" placeholder="—"><span class="sf-un">รอบ</span></div>
+    </div>
+  </div>
+  <div class="sec">เปรียบเทียบ</div>
+  <div class="diff-g">
+    <div class="di"><div class="di-l">น้ำหนัก</div><div class="di-v nt" id="d-w">—</div><div class="di-c nt" id="dc-w"></div></div>
+    <div class="di"><div class="di-l">Push</div><div class="di-v nt" id="d-pu">—</div><div class="di-c nt" id="dc-pu"></div></div>
+    <div class="di"><div class="di-l">Pull</div><div class="di-v nt" id="d-pl">—</div><div class="di-c nt" id="dc-pl"></div></div>
+    <div class="di"><div class="di-l">Sit-up</div><div class="di-v nt" id="d-si">—</div><div class="di-c nt" id="dc-si"></div></div>
+    <div class="di"><div class="di-l">ว่าย</div><div class="di-v nt" id="d-sw">—</div><div class="di-c nt" id="dc-sw"></div></div>
+    <div class="di"><div class="di-l">AMRAP</div><div class="di-v nt" id="d-am">—</div><div class="di-c nt" id="dc-am"></div></div>
+  </div>
+  <div class="btn-r"><button class="btn btn-p" onclick="svst()">บันทึก</button><button class="btn btn-s" onclick="cpst()">คัดลอก → ก่อนหน้า</button><span class="toast" id="tst">✓ บันทึกแล้ว</span></div>
+  <div class="sec" style="margin-top:14px">ประวัติ</div>
+  <div id="hl"><div style="font-family:var(--mono);font-size:.63em;color:var(--tx3);padding:9px;">// ยังไม่มีข้อมูล</div></div>
+  <button class="btn btn-s" style="width:100%;margin-top:6px;" onclick="if(confirm('ลบประวัติทั้งหมด?'))clh()">ลบประวัติ</button>
+</div>
+
+<!-- ══ PAGE: AAR ══ -->
+<div class="pg" id="p-aar">
+  <div class="ph"><div class="ph-tag">// สรุปผลหลังปฏิบัติ</div><h2 class="ph-t">AAR</h2></div>
+  <div class="card" style="margin-bottom:10px;">
+    <div style="font-family:var(--mono);font-size:.58em;color:var(--tx3);margin-bottom:12px;">วันที่: <span id="aar-d"></span> · สัปดาห์: <span id="aar-w">1</span>/52</div>
+    <label class="aar-lbl">สิ่งที่ทำได้ดี</label><textarea class="aar-ta" id="aw" placeholder="—"></textarea>
+    <label class="aar-lbl">สิ่งที่พลาด</label><textarea class="aar-ta" id="af" placeholder="—"></textarea>
+    <label class="aar-lbl">แก้อะไรพรุ่งนี้ (1 อย่าง)</label><textarea class="aar-ta" id="ax" placeholder="—" style="min-height:50px;"></textarea>
+    <div style="display:flex;align-items:center;gap:9px;flex-wrap:wrap;"><span style="font-size:.7em;color:var(--tx2);font-weight:600;">ความมุ่งมั่นวันนี้</span><div class="rdots" id="rd"></div></div>
+    <button class="aar-save" onclick="svaar()">บันทึก AAR</button>
+  </div>
+  <div class="sec">รายงานที่ผ่านมา</div>
+  <div id="aarh"><div style="font-family:var(--mono);font-size:.63em;color:var(--tx3);padding:9px;">// ยังไม่มีรายงาน</div></div>
+</div>
+
+<!-- ══ PAGE: PLAN ══ -->
+<div class="pg" id="p-plan">
+  <div class="ph"><div class="ph-tag">// คำสั่งการฝึก</div><h2 class="ph-t">แผนฝึก</h2></div>
+  <div class="ph-card pc1"><div style="display:flex;justify-content:space-between;margin-bottom:4px;"><strong style="font-size:.86em;">บทที่ 1 — สร้างฐาน (ม.1-3)</strong><span style="font-family:var(--mono);font-size:.58em;color:var(--bl3);">W1-12</span></div><div style="font-size:.76em;color:var(--tx2);line-height:1.5;">สร้างฐาน · Pull จากศูนย์ · Zone 2 · Deload W4,8,12</div></div>
+  <div class="ph-card pc2"><div style="display:flex;justify-content:space-between;margin-bottom:4px;"><strong style="font-size:.86em;">บทที่ 2 — เพิ่มแรง (ม.4-6)</strong><span style="font-family:var(--mono);font-size:.58em;color:var(--khaki);">W13-24</span></div><div style="font-size:.76em;color:var(--tx2);line-height:1.5;">Pull จริง · Interval run · Ruck 15kg · Swim 200m</div></div>
+  <div class="ph-card pc3"><div style="display:flex;justify-content:space-between;margin-bottom:4px;"><strong style="font-size:.86em;">บทที่ 3 — การคัดเลือก (ม.7-12)</strong><span style="font-family:var(--mono);font-size:.58em;color:var(--rd3);">W25-52</span></div><div style="font-size:.76em;color:var(--tx2);line-height:1.5;">Grinder 40 นาที · Ruck 20kg+ · Combat swim · มาตรฐาน SF</div></div>
+  <div class="sec">โครงสร้างรายสัปดาห์ — บทที่ 1</div>
+  <div class="tw"><table><thead><tr><th>วัน</th><th>หลัก</th><th>เสริม</th></tr></thead><tbody>
+    <tr><td class="td-k">D1 Push</td><td>Push 4×10-12 · Plank 3×30s · Sit-up 4×25</td><td>Dead hang</td></tr>
+    <tr><td class="td-k">D2 วิ่ง</td><td>Zone 2 · 2-5กม. Pace 7-8</td><td>Sit-up</td></tr>
+    <tr><td class="td-k">D3 Pull</td><td>Scapular · Hang · Negative · Australian</td><td>Core</td></tr>
+    <tr><td class="td-k">D4 Volume</td><td>Push 80-100 reps · Sit-up ladder</td><td>พัก</td></tr>
+    <tr><td style="color:var(--g2)">พัก</td><td colspan="2">เดิน · ยืดเส้น · GtG เบา</td></tr>
+  </tbody></table></div>
+</div>
+
+<!-- ══ PAGE: WATER ══ -->
+<div class="pg" id="p-water">
+  <div class="ph"><div class="ph-tag">// ความชุ่มชื้นของร่างกาย</div><h2 class="ph-t">น้ำดื่ม</h2></div>
+  <div class="w-hero">
+    <div class="w-ring-w">
+      <svg width="150" height="150" viewBox="0 0 150 150">
+        <circle fill="none" stroke="rgba(42,82,128,.3)" stroke-width="11" cx="75" cy="75" r="63"/>
+        <circle fill="none" stroke-width="11" stroke-linecap="round" id="w-ring" cx="75" cy="75" r="63" stroke="#50a0d0" stroke-dasharray="396" stroke-dashoffset="396"/>
+      </svg>
+      <div class="w-ctr"><div class="w-pct" id="w-pct">0%</div><div class="w-pct-l">ของเป้าหมาย</div></div>
+    </div>
+    <div class="w-tot" id="w-tot">0 มล.</div>
+    <div class="w-glbl" id="w-glbl">เป้า: 3,360 มล./วัน</div>
+  </div>
+  <div class="w-done" id="w-done">💧 ถึงเป้าหมายแล้ว — ร่างกายได้รับน้ำเพียงพอ</div>
+  <div class="sec">เพิ่มน้ำ</div>
+  <div class="w-pre">
+    <button class="wp" onclick="addW(150)">150<br><small style="font-family:var(--mono);font-size:.72em">มล.</small></button>
+    <button class="wp" onclick="addW(250)">250<br><small style="font-family:var(--mono);font-size:.72em">มล.</small></button>
+    <button class="wp" onclick="addW(350)">350<br><small style="font-family:var(--mono);font-size:.72em">มล.</small></button>
+    <button class="wp" onclick="addW(500)">500<br><small style="font-family:var(--mono);font-size:.72em">มล.</small></button>
+  </div>
+  <div class="w-custom">
+    <input class="w-in" id="w-cust" type="number" placeholder="กำหนดเอง" min="1">
+    <button class="w-unit on" id="wml" onclick="setWU('ml')">มล.</button>
+    <button class="w-unit" id="wltr" onclick="setWU('l')">ลิตร</button>
+    <button class="w-add" onclick="addWcust()">+ เพิ่ม</button>
+  </div>
+  <div class="sec">เป้าหมาย</div>
+  <div class="card" style="margin-bottom:10px;">
+    <div style="font-size:.72em;color:var(--tx2);margin-bottom:8px;">คำนวณอัตโนมัติ (35 มล./กก.)</div>
+    <div class="sf-r"><div class="sf-ic">⚖</div><div class="sf-lb">น้ำหนัก</div><input class="sf-in" id="w-bw" type="number" step=".5" value="96" onchange="recalcW()"><span class="sf-un">กก.</span></div>
+    <div style="font-family:var(--mono);font-size:.63em;color:var(--bl3);margin-top:7px;">เป้า: <span id="w-gn">3,360</span> มล. = <span id="w-gl">3.36</span> ลิตร</div>
+    <div style="font-family:var(--mono);font-size:.55em;color:var(--tx3);margin-top:2px;">💡 วันฝึกหนัก: +500-700 มล. เพิ่มเติม</div>
+  </div>
+  <div class="w-stats">
+    <div class="wsr"><div class="wsr-v" id="w-avg7">—</div><div class="wsr-l">เฉลี่ย 7 วัน</div></div>
+    <div class="wsr"><div class="wsr-v" id="w-streak">0</div><div class="wsr-l">วันติดเป้า</div></div>
+    <div class="wsr"><div class="wsr-v" id="w-best">—</div><div class="wsr-l">สูงสุด</div></div>
+  </div>
+  <div class="sec">บันทึกวันนี้</div>
+  <div class="w-log" id="w-log"><div style="font-family:var(--mono);font-size:.63em;color:var(--tx3);padding:7px 0;">// ยังไม่มีบันทึก</div></div>
+  <button class="rst-btn" onclick="resetW()" style="margin-top:7px;">⟳ รีเซ็ตน้ำวันนี้</button>
+</div>
+
+<!-- ══ PAGE: GRAPH ══ -->
+<div class="pg" id="p-graph">
+  <div class="ph"><div class="ph-tag">// พัฒนาการ</div><h2 class="ph-t">กราฟ</h2></div>
+  <div class="g-tabs">
+    <button class="gtab on" onclick="setGM('pull',this)">PULL</button>
+    <button class="gtab" onclick="setGM('push',this)">PUSH</button>
+    <button class="gtab" onclick="setGM('weight',this)">น้ำหนัก</button>
+    <button class="gtab" onclick="setGM('sit',this)">SIT-UP</button>
+    <button class="gtab" onclick="setGM('water',this)">น้ำ</button>
+  </div>
+  <div class="g-per">
+    <button class="gper on" onclick="setGP(7,this)">7 วัน</button>
+    <button class="gper" onclick="setGP(30,this)">30 วัน</button>
+    <button class="gper" onclick="setGP(90,this)">90 วัน</button>
+    <button class="gper" onclick="setGP(365,this)">1 ปี</button>
+  </div>
+  <div class="chart-box">
+    <div class="chart-box-l" id="g-lbl">PULL-UP ตามเวลา</div>
+    <svg id="perf-svg" width="100%" viewBox="0 0 360 180" style="display:block;overflow:visible;"></svg>
+  </div>
+  <div class="g-summ" id="g-summ"></div>
+  <div class="sec">น้ำดื่มราย 7 วัน</div>
+  <div class="chart-box">
+    <div class="chart-box-l">มิลลิตร vs เป้าหมาย</div>
+    <svg id="water-svg" width="100%" viewBox="0 0 360 160" style="display:block;overflow:visible;"></svg>
+  </div>
+  <div class="sec">เทียบมาตรฐาน SF</div>
+  <div class="sf-cmp-grid" id="sf-cmp"></div>
+</div>
+
+<!-- NAV -->
+<nav class="bnav">
+  <button class="nb on" onclick="showPg('prof',this)"><span class="ic">◈</span>ฉัน</button>
+  <button class="nb" onclick="showPg('wk',this)"><span class="ic">⚡</span>ฝึก</button>
+  <button class="nb" onclick="showPg('graph',this)"><span class="ic">📈</span>กราฟ</button>
+  <button class="nb" onclick="showPg('water',this)"><span class="ic">💧</span>น้ำ</button>
+  <button class="nb" onclick="showPg('intel',this)"><span class="ic">🧠</span>AI</button>
+  <button class="nb" onclick="toggleMore()"><span class="ic">⋯</span>เพิ่ม</button>
+</nav>
+<div id="more-menu">
+  <div style="display:flex;flex-wrap:wrap;gap:5px;padding:2px 0 4px;">
+    <button class="pd" style="flex:0 1 auto;padding:7px 13px;min-width:auto;" onclick="showPg('stats',null);closeMore()">▦ สถิติ</button>
+    <button class="pd" style="flex:0 1 auto;padding:7px 13px;min-width:auto;" onclick="showPg('aar',null);closeMore()">✎ AAR</button>
+    <button class="pd" style="flex:0 1 auto;padding:7px 13px;min-width:auto;" onclick="showPg('plan',null);closeMore()">▤ แผน</button>
+    <button class="pd" style="flex:0 1 auto;padding:7px 13px;min-width:auto;color:var(--tx3);" onclick="closeMore()">✕ ปิด</button>
+  </div>
+</div>
+<script>
+// ══ WORKOUT DATA ══
+var WK = {
+  1:{days:['D1\nPush','D2\nวิ่ง','D3\nPull','D4\nVol','พัก'],rest:[4],ex:[
+    [{em:'💪',n:'Push-up',d:'4×10-12 ครั้ง',s:4,r:120},{em:'🧱',n:'Plank',d:'3×30 วินาที',s:3,r:60,h:30},{em:'🏋',n:'Sit-up',d:'4×25 ครั้ง',s:4,r:90},{em:'🪝',n:'Dead Hang (เสริม)',d:'3×20 วินาที',s:3,r:60,h:20,opt:true}],
+    [{em:'🦵',n:'วอร์มอัพ',d:'5 นาที',s:1,r:0},{em:'🏃',n:'Zone 2 วิ่ง',d:'2-5กม. Pace 7-8',s:1,r:0},{em:'🚶',n:'Cool-down',d:'5 นาที',s:1,r:0}],
+    [{em:'🔼',n:'Scapular Pull',d:'3×8 ครั้ง',s:3,r:60},{em:'🪝',n:'Dead Hang',d:'3×30 วินาที',s:3,r:60,h:30},{em:'⬇',n:'Negative Pull-up',d:'4×3',s:4,r:120},{em:'🔄',n:'Australian Pull',d:'3×8 ครั้ง',s:3,r:90}],
+    [{em:'💪',n:'Push Volume',d:'8-10×10',s:10,r:90},{em:'🏋',n:'Sit-up Ladder',d:'10-15-20-15-10',s:5,r:60}],
+    [{em:'🚶',n:'เดิน 20 นาที',d:'Active recovery',s:1,r:0,rs:true},{em:'🧘',n:'ยืดเส้น',d:'3×30 วินาที',s:3,r:0,h:30,rs:true}]
+  ]},
+  2:{days:['D-A\nPush','D-B\nPull','D-C\nInterval','D-D\nGrinder','พัก'],rest:[4],ex:[
+    [{em:'💪',n:'Push Pyramid',d:'10-20-25-20-10',s:5,r:90},{em:'🧱',n:'Plank',d:'3×60 วินาที',s:3,r:60,h:60}],
+    [{em:'🔝',n:'Pull GtG',d:'ทุก 10 นาที × 6 เซ็ต',s:6,r:600},{em:'🔄',n:'Australian',d:'3×12 ครั้ง',s:3,r:90}],
+    [{em:'🦵',n:'วอร์มอัพ',d:'5 นาที',s:1,r:0},{em:'🏃',n:'400m Interval',d:'4×400ม.',s:4,r:120}],
+    [{em:'💪',n:'Push Max',d:'3×max',s:3,r:180},{em:'🔝',n:'Pull Max',d:'3×max',s:3,r:180},{em:'🏋',n:'Sit-up 100',d:'4×25',s:4,r:60}],
+    [{em:'🚶',n:'เดิน 20 นาที',d:'Recovery',s:1,r:0,rs:true},{em:'🧘',n:'ยืดเส้น',d:'4×40 วินาที',s:4,r:0,h:40,rs:true}]
+  ]},
+  3:{days:['D1\nPush','D2\nPull','D3\nSpeed','D4\nGrinder','พัก'],rest:[4],ex:[
+    [{em:'💪',n:'Push Max Sets',d:'5×max',s:5,r:180}],
+    [{em:'🔝',n:'Pull GtG Heavy',d:'ทุก 5 นาที × 10 เซ็ต',s:10,r:300}],
+    [{em:'🏃',n:'800m Speed',d:'5×800ม.',s:5,r:90}],
+    [{em:'⏱',n:'AMRAP 40 นาที',d:'8 Pull+15 Push+25 Sit+400ม.',s:1,r:0}],
+    [{em:'🚶',n:'เดิน/Ruck',d:'30 นาที',s:1,r:0,rs:true},{em:'🧘',n:'Foam Roll',d:'5 จุด',s:5,r:0,h:120,rs:true}]
+  ]}
+};
+
+// ══ HANDLER ══
+var HD = {
+  init:"ผมไม่สนว่าคุณอยากเป็นอะไร\nผมสนว่าคุณทำได้แค่ไหน",
+  skip3:"ผมเห็นนะ\nไม่ตัดสิน แค่บันทึก\nร่างกายก็บันทึกเหมือนกัน",
+  night:"วันนี้หยุด\nคนอ่อนเพลียฝึกแล้วได้แค่บาดเจ็บ\nไม่ใช่ fitness",
+  rlow:"ตัวเลขบอกอะไรบางอย่าง\nที่คุณไม่อยากยอมรับ",
+  frac:"หยุด\nไม่ใช่เพราะล้มเหลว\nเพราะสิ่งที่คุณกำลังทำอยู่\nไม่ใช่การฝึก",
+  bt1:"Foundation ผ่านแล้ว\nCandidate วัดที่ความสม่ำเสมอ",
+  bt2:"Phase 3 ไม่มีเส้นชัยให้มองเห็น\nมีแค่งาน",
+  endA:"คุณไม่ได้ชนะ\nคุณแค่ไม่ยอมแพ้",
+  deload:"สัปดาห์นี้ Deload\nทำตามโปรแกรม ไม่มีการต่อรอง"
+};
+
+// ══ STATE ══
+var psych = JSON.parse(localStorage.getItem('op_psych') || '{"resolve":50,"discipline":50,"stress":50,"adapt":50,"ego":50}');
+var cPhase=1, cDay=0, tick={}, restIv=null, nightOn=false, fracActive=false;
+var currentWeek = parseInt(localStorage.getItem('op_week')||'1');
+var gtgCount=0, gtgTarget=50, resolveToday=5;
+var holdEi=-1, holdSi=-1, holdTotal=30, holdRem=30, holdRun=false, holdIv=null;
+var typeTimer=null;
+var CIRC = 509;
+var W_CIRC = 396;
+var wUnit='ml', wGoal=3360;
+var gMetric='pull', gPeriod=7;
+var currentEv=null, evActive=false;
+
+function sp(){localStorage.setItem('op_psych',JSON.stringify(psych));}
+function ap(a,d){psych[a]=Math.max(0,Math.min(100,(psych[a]||50)+d));sp();rp();ct();checkFrac();}
+function fd(d){return d.toLocaleDateString('th-TH',{year:'numeric',month:'short',day:'numeric'});}
+function fmt(s){return Math.floor(s/60)+':'+(s%60<10?'0':'')+(s%60);}
+
+// ══ HANDLER ══
+function showH(msg,stat){
+  if(!stat)stat='';
+  clearTimeout(typeTimer);
+  document.getElementById('h-ov').classList.add('on');
+  document.getElementById('h-stat').textContent=stat;
+  var md=document.getElementById('h-msg');
+  md.innerHTML='<span class="hcur"></span>';
+  var lines=msg.split('\n'); var full=''; var i=0;
+  function tl(){
+    if(i>=lines.length)return;
+    full+=lines[i]+(i<lines.length-1?'<br>':'');
+    md.innerHTML=full+'<span class="hcur"></span>';
+    i++;typeTimer=setTimeout(tl,360);
+  }
+  tl();
+  addIM(msg,stat.indexOf('FRACTURE')>=0?'crit':stat.indexOf('TEST')>=0||stat.indexOf('PHASE')>=0?'phase':'mile');
+}
+function dimH(){document.getElementById('h-ov').classList.remove('on');clearTimeout(typeTimer);}
+function addIM(txt,type){
+  var c=document.getElementById('im-list'); if(!c)return;
+  var d=document.createElement('div');
+  var cls='im'+(type?' '+type:'');
+  d.className=cls;
+  d.innerHTML='<div class="im-meta">// สัปดาห์ '+currentWeek+' · '+new Date().toLocaleDateString('th-TH')+'</div>'
+    +'<div class="im-txt">'+txt.replace(/\n/g,'<br>')+'</div>';
+  c.insertBefore(d,c.firstChild);
+}
+
+// ══ PSYCH BARS + RADAR SVG ══
+function rp(){
+  var bars=[
+    {k:'resolve',id:'pb-resolve',vid:'pv-resolve',c:'#52a038'},
+    {k:'discipline',id:'pb-discipline',vid:'pv-discipline',c:'#b8a45a'},
+    {k:'stress',id:'pb-stress',vid:'pv-stress',c:'#50a0d0'},
+    {k:'adapt',id:'pb-adapt',vid:'pv-adapt',c:'#8aa05e'},
+    {k:'ego',id:'pb-ego',vid:'pv-ego',c:'#d4be72'}
+  ];
+  for(var i=0;i<bars.length;i++){
+    var b=bars[i];
+    var el=document.getElementById(b.id);
+    var vl=document.getElementById(b.vid);
+    if(el){el.style.width=(psych[b.k]||50)+'%';el.style.background=b.c;}
+    if(vl)vl.textContent=psych[b.k]||50;
+  }
+  drawRadar();
+}
+function drawRadar(){
+  var svg=document.getElementById('radar-svg'); if(!svg)return;
+  var vals=[psych.resolve||50,psych.discipline||50,psych.stress||50,psych.adapt||50,psych.ego||50];
+  var cx=140,cy=120,r=80,n=5;
+  var labels=['ความมุ่งมั่น','ระเบียบวินัย','ทนกดดัน','ปรับตัว','ควบคุมอีโก้'];
+  var colors=['#52a038','#b8a45a','#50a0d0','#8aa05e','#d4be72'];
+  var html='';
+  // grid circles
+  for(var g=1;g<=4;g++){
+    var pts=[];
+    for(var i=0;i<n;i++){
+      var a=(i/n)*2*Math.PI - Math.PI/2;
+      pts.push((cx+Math.cos(a)*r*(g/4)).toFixed(1)+','+(cy+Math.sin(a)*r*(g/4)).toFixed(1));
+    }
+    html+='<polygon points="'+pts.join(' ')+'" fill="none" stroke="rgba(56,70,47,.4)" stroke-width="1"/>';
+  }
+  // axes
+  for(var i=0;i<n;i++){
+    var a=(i/n)*2*Math.PI - Math.PI/2;
+    html+='<line x1="'+cx+'" y1="'+cy+'" x2="'+(cx+Math.cos(a)*r).toFixed(1)+'" y2="'+(cy+Math.sin(a)*r).toFixed(1)+'" stroke="rgba(56,70,47,.5)" stroke-width="1"/>';
+  }
+  // data polygon
+  var dpts=[];
+  for(var i=0;i<n;i++){
+    var a=(i/n)*2*Math.PI - Math.PI/2;
+    var v=vals[i]/100;
+    dpts.push((cx+Math.cos(a)*r*v).toFixed(1)+','+(cy+Math.sin(a)*r*v).toFixed(1));
+  }
+  html+='<polygon points="'+dpts.join(' ')+'" fill="rgba(107,132,74,.2)" stroke="rgba(138,160,94,.8)" stroke-width="2"/>';
+  // dots + labels
+  for(var i=0;i<n;i++){
+    var a=(i/n)*2*Math.PI - Math.PI/2;
+    var v=vals[i]/100;
+    var dx=(cx+Math.cos(a)*r*v).toFixed(1);
+    var dy=(cy+Math.sin(a)*r*v).toFixed(1);
+    html+='<circle cx="'+dx+'" cy="'+dy+'" r="4" fill="'+colors[i]+'" />';
+    var lx=(cx+Math.cos(a)*(r+18)).toFixed(1);
+    var ly=(cy+Math.sin(a)*(r+18)).toFixed(1);
+    var anchor=Math.cos(a)>0.2?'start':Math.cos(a)<-0.2?'end':'middle';
+    html+='<text x="'+lx+'" y="'+ly+'" text-anchor="'+anchor+'" fill="#7a7868" font-size="10" font-family="Sarabun,sans-serif">'+labels[i]+'</text>';
+  }
+  svg.innerHTML=html;
+}
+
+// ══ TRAIT / RANK ══
+function ct(){
+  var p=psych; var t='FRAGILE',c='tr-fr';
+  if(p.resolve>65&&p.stress>65){t='GRINDER';c='tr-gr';}
+  else if(p.discipline>65&&p.ego>60){t='GHOST';c='tr-gh';}
+  else if(p.ego<40&&p.resolve>65){t='BERSERKER';c='tr-bk';}
+  else if(p.adapt>65&&p.discipline>65){t='ADAPTIVE';c='tr-ad';}
+  else if(p.stress>50&&p.discipline>50){t='TRAINEE';c='tr-gh';}
+  var el=document.getElementById('at');
+  if(el){el.textContent=t;el.className='tbadge '+c;}
+  var rb=document.getElementById('ht');
+  if(rb)rb.style.display=localStorage.getItem('op_rebuilt')?'':'none';
+}
+function checkFrac(){
+  if(psych.resolve<25&&parseInt(localStorage.getItem('op_skips')||'0')>=3&&!fracActive){
+    fracActive=true;document.body.classList.add('fracture');localStorage.setItem('op_frac','1');
+    setTimeout(function(){showH(HD.frac,'MENTAL FRACTURE');},800);
+  }
+}
+function crank(){
+  var pl=parseInt(document.getElementById('c-pull')&&document.getElementById('c-pull').value||'0');
+  var pu=parseInt(document.getElementById('c-push')&&document.getElementById('c-push').value||'0');
+  var w=currentWeek; var r='พลเรือน',ch='บทที่ 1 — สร้างร่างกายใหม่';
+  if(pl>=20&&pu>=100){r='OPERATOR';ch='การคัดเลือกสำเร็จ';}
+  else if(w>=25&&pl>=12){r='SELECTED';ch='บทที่ 3 — การคัดเลือก';}
+  else if(w>=13&&pl>=5){r='CANDIDATE';ch='บทที่ 2 — เพิ่มแรง';}
+  else if(pl>=1&&pu>=25){r='TRAINEE';ch='บทที่ 1 — กำลังสร้าง';}
+  else if(w>=1){r='RECRUIT';ch='บทที่ 1 — สร้างฐาน';}
+  var e=document.getElementById('op-rk'); if(e)e.textContent=r;
+  var e2=document.getElementById('op-ch'); if(e2)e2.textContent=ch;
+}
+
+// ══ WEEK ══
+function cw(d){
+  currentWeek=Math.max(1,Math.min(52,currentWeek+d));
+  localStorage.setItem('op_week',currentWeek);
+  rw();
+  if(currentWeek%4===0)showH(HD.deload,'DELOAD W'+currentWeek);
+}
+function rw(){
+  var w=currentWeek, isD=w%4===0;
+  var ids=['wk-n','op-w']; for(var i=0;i<ids.length;i++){var e=document.getElementById(ids[i]);if(e)e.textContent='W'+w;}
+  var wl=document.getElementById('wk-l'); if(wl)wl.textContent='สัปดาห์ '+w+' / 52';
+  var aw=document.getElementById('aar-w'); if(aw)aw.textContent=w;
+  function renderDots(id){
+    var e=document.getElementById(id); if(!e)return;
+    var pos=(w-1)%4; var h='';
+    for(var i=0;i<4;i++){
+      var cls='wd';
+      if(i<pos)cls+=' done';
+      else if(i===pos&&i===3)cls+=' deload';
+      else if(i===pos)cls+=' cur';
+      h+='<div class="'+cls+'"></div>';
+    }
+    e.innerHTML=h;
+  }
+  renderDots('wk-dd'); renderDots('op-wd');
+  var df=document.getElementById('dflag'); if(df)df.style.display=isD?'flex':'none';
+}
+
+// ══ NIGHT SHIFT ══
+function tnight(){
+  nightOn=!nightOn;
+  document.getElementById('nb').classList.toggle('on',nightOn);
+  document.getElementById('n-ov').style.display=nightOn?'block':'none';
+  document.getElementById('nwk').style.display=nightOn?'none':'block';
+  if(nightOn){ap('stress',-3);showH(HD.night,'NIGHT SHIFT PROTOCOL');}
+}
+function tnsmob(){
+  var btn=document.getElementById('ns-b'); var t=btn.dataset.t==='1';
+  btn.dataset.t=t?'0':'1';
+  btn.className='sb'+((!t)?' ok':'');
+  document.getElementById('ns-s').textContent=t?'0/1':'1/1';
+  if(!t)ap('discipline',2);
+}
+
+// ══ WORKOUT ══
+function selP(p,el){
+  cPhase=p;cDay=0;
+  var btns=document.querySelectorAll('#ps .pd');
+  for(var i=0;i<btns.length;i++)btns[i].classList.remove('on');
+  el.classList.add('on'); rdsel(); ldwk();
+}
+function selD(d,el){
+  cDay=d;
+  var btns=document.querySelectorAll('#ds .pd');
+  for(var i=0;i<btns.length;i++)btns[i].classList.remove('on');
+  el.classList.add('on'); ldwk();
+}
+function rdsel(){
+  var w=WK[cPhase]; var c=document.getElementById('ds'); if(!c)return;
+  var h='';
+  for(var i=0;i<w.days.length;i++){
+    var isR=w.rest.indexOf(i)>=0;
+    var cls='pd'+(i===cDay?' on':'')+(isR?' rest':'');
+    h+='<div class="'+cls+'" onclick="selD('+i+',this)">'+w.days[i].replace('\n','<br>')+'</div>';
+  }
+  c.innerHTML=h;
+}
+function ldwk(){
+  var key='op_t_'+cPhase+'_'+cDay;
+  tick=JSON.parse(localStorage.getItem(key)||'{}');
+  var w=WK[cPhase]; var exs=w.ex[cDay]; var isR=w.rest.indexOf(cDay)>=0;
+  var html='';
+  if(isR)html+='<div style="background:rgba(74,140,53,.06);border:1px solid rgba(74,140,53,.18);border-radius:5px;padding:10px 12px;margin-bottom:8px;display:flex;align-items:center;gap:8px;"><span style="font-size:1.1em">🌿</span><div><div style="font-size:.8em;font-weight:700;color:var(--g3);">วัน Active Recovery</div><div style="font-family:var(--mono);font-size:.58em;color:var(--tx2);margin-top:2px;">ไม่มีฝึกหลัก · ยืดเส้น + GtG เบา</div></div></div>';
+  for(var ei=0;ei<exs.length;ei++){
+    var ex=exs[ei];
+    var cnt=0; for(var si=0;si<ex.s;si++){if(tick[ei+'_'+si])cnt++;}
+    var allT=cnt===ex.s;
+    var ht=ex.h?' · <span style="color:var(--bl3)">'+ex.h+'s</span>':'';
+    var optLbl=ex.opt?'<span style="font-family:var(--mono);font-size:.6em;color:var(--tx3);margin-left:5px;">(เสริม)</span>':'';
+    html+='<div class="exc'+(allT?' done':'')+'" id="ec-'+ei+'">';
+    html+='<div class="exh"><div class="exem">'+ex.em+'</div><div style="flex:1"><div class="exn">'+ex.n+optLbl+'</div><div class="exd">'+ex.d+ht+'</div></div><div class="exst" id="es-'+ei+'">'+cnt+'/'+ex.s+'</div></div>';
+    html+='<div class="srow">';
+    for(var si=0;si<ex.s;si++){
+      var done=!!tick[ei+'_'+si];
+      var cls='sb'+(ex.h?' timed':'')+(done?' ok':'');
+      var fn=ex.h?'oh('+ei+','+si+','+ex.h+',"'+ex.n+'")':'ts('+ei+','+si+','+ex.r+')';
+      html+='<button class="'+cls+'" onclick="'+fn+'">'+(done?'✓':ex.h?'▶':'')+'<span class="sn">S'+(si+1)+'</span></button>';
+    }
+    html+='</div></div>';
+  }
+  document.getElementById('exc').innerHTML=html;
+  uprog(); document.getElementById('db').classList.remove('on');
+}
+function ts(ei,si,rs){
+  var k=ei+'_'+si; tick[k]=!tick[k];
+  localStorage.setItem('op_t_'+cPhase+'_'+cDay,JSON.stringify(tick));
+  var ex=WK[cPhase].ex[cDay][ei];
+  var btns=document.querySelectorAll('#ec-'+ei+' .srow button');
+  if(btns[si]){
+    var done=!!tick[k];
+    btns[si].className='sb'+(ex.h?' timed':'')+(done?' ok':'');
+    btns[si].innerHTML=(done?'✓':ex.h?'▶':'')+'<span class="sn">S'+(si+1)+'</span>';
+  }
+  var cnt=0; for(var s=0;s<ex.s;s++){if(tick[ei+'_'+s])cnt++;}
+  var ec=document.getElementById('ec-'+ei); if(ec)ec.classList.toggle('done',cnt===ex.s);
+  var es=document.getElementById('es-'+ei); if(es)es.textContent=cnt+'/'+ex.s;
+  if(tick[k]){ap('resolve',1);if(rs>0)srest(rs);}
+  uprog();
+  // trigger event check occasionally
+  if(Math.random()<0.2)checkEvents();
+}
+function uprog(){
+  var w=WK[cPhase]; var exs=w.ex[cDay]; var isR=w.rest.indexOf(cDay)>=0;
+  var tot=0,dn=0;
+  for(var ei=0;ei<exs.length;ei++){tot+=exs[ei].s;for(var si=0;si<exs[ei].s;si++){if(tick[ei+'_'+si])dn++;}}
+  var pc=document.getElementById('pc'); if(pc)pc.textContent=dn+' / '+tot;
+  var pf=document.getElementById('pf'); if(pf)pf.style.width=(tot?dn/tot*100:0)+'%';
+  if(dn===tot&&tot>0){
+    var dt=document.getElementById('dt'); if(dt)dt.textContent=isR?'Recovery เสร็จแล้ว ✓':'Session เสร็จแล้ว! ✓';
+    var dm=document.getElementById('dm'); if(dm)dm.textContent=isR?'ยืดเส้นครบ':'ครบทุกเซ็ต — กินโปรตีน';
+    document.getElementById('db').classList.add('on');
+    if(!isR){ap('discipline',3);ap('resolve',2);}else ap('adapt',2);
+  }
+}
+function srest(s){
+  if(restIv)clearInterval(restIv); var rem=s;
+  var rb=document.getElementById('rb'); var rn=document.getElementById('rn');
+  if(!rb||!rn)return;
+  rb.classList.add('on'); rn.textContent=fmt(rem); rn.style.color='var(--khaki)';
+  restIv=setInterval(function(){
+    rem--;
+    if(rem<=0){clearInterval(restIv);restIv=null;rb.classList.remove('on');}
+    else{rn.textContent=fmt(rem);if(rem<=10)rn.style.color='var(--rd3)';}
+  },1000);
+}
+function skrest(){if(restIv){clearInterval(restIv);restIv=null;}var rb=document.getElementById('rb');if(rb)rb.classList.remove('on');}
+function rwk(){localStorage.removeItem('op_t_'+cPhase+'_'+cDay);tick={};ldwk();skrest();}
+
+// ══ HOLD TIMER ══
+function oh(ei,si,sec,nm){
+  holdEi=ei;holdSi=si;holdTotal=sec;holdRem=sec;holdRun=false;
+  if(holdIv){clearInterval(holdIv);holdIv=null;}
+  var ex=WK[cPhase].ex[cDay][ei];
+  document.getElementById('hn').textContent=nm;
+  document.getElementById('hsi').textContent='เซ็ต '+(si+1)+'/'+ex.s+' · '+sec+' วินาที';
+  document.getElementById('hgo').textContent=tick[ei+'_'+si]?'ทำซ้ำ':'เริ่ม';
+  uring(sec,sec,'พร้อม','var(--g3)');
+  document.getElementById('hmod').classList.add('on');
+}
+function hstart(){
+  if(holdRun)return; holdRun=true; holdRem=holdTotal;
+  uring(holdRem,holdTotal,'ค้างไว้...','var(--g3)');
+  document.getElementById('hgo').textContent='...';
+  holdIv=setInterval(function(){
+    holdRem--;
+    if(holdRem<=0){
+      clearInterval(holdIv);holdIv=null;holdRun=false;
+      uring(0,holdTotal,'เสร็จ! ✓','var(--g3)');
+      document.getElementById('hgo').textContent='เสร็จ';
+      setTimeout(function(){hclose();ts(holdEi,holdSi,60);},600);
+    } else {
+      var p=holdRem/holdTotal;
+      var col=p>0.5?'var(--g3)':p>0.25?'var(--khaki)':'var(--rd3)';
+      uring(holdRem,holdTotal,'ค้างไว้',col);
+    }
+  },1000);
+}
+function uring(r,t,st,col){
+  var rtel=document.getElementById('rt'); if(rtel)rtel.textContent=fmt(r);
+  var rst=document.getElementById('rst2'); if(rst)rst.textContent=st;
+  var off=CIRC*(1-(t?r/t:1));
+  var rf=document.getElementById('rf');
+  if(rf){rf.style.strokeDashoffset=off;rf.style.stroke=col||'var(--g3)';}
+}
+function hclose(){if(holdIv){clearInterval(holdIv);holdIv=null;}holdRun=false;document.getElementById('hmod').classList.remove('on');}
+
+// ══ GtG ══
+function lgtg(){
+  var today=new Date().toDateString();
+  var s=JSON.parse(localStorage.getItem('op_gtg')||'{}');
+  gtgCount=s.date===today?(s.count||0):0;
+  gtgTarget=parseInt(localStorage.getItem('op_gtg_t')||'50');
+  var gti=document.getElementById('gti'); if(gti)gti.value=gtgTarget;
+  updGtg();
+}
+function updGtg(){
+  var e1=document.getElementById('gfc'); if(e1)e1.textContent=gtgCount;
+  var e2=document.getElementById('gbig'); if(e2)e2.textContent=gtgCount;
+  var e3=document.getElementById('gtl'); if(e3)e3.textContent='เป้า: '+gtgTarget+'/วัน';
+  var e4=document.getElementById('gbar'); if(e4)e4.style.width=Math.min(100,gtgCount/gtgTarget*100)+'%';
+}
+function agtg(){
+  gtgCount++;
+  localStorage.setItem('op_gtg',JSON.stringify({date:new Date().toDateString(),count:gtgCount}));
+  updGtg();
+  var f=document.getElementById('gfab'); if(f){f.style.transform='scale(1.18)';setTimeout(function(){f.style.transform='';},140);}
+}
+function rgtg(){gtgCount=0;localStorage.removeItem('op_gtg');updGtg();}
+function sgtgt(){gtgTarget=parseInt(document.getElementById('gti').value)||50;localStorage.setItem('op_gtg_t',gtgTarget);updGtg();}
+function tgtg(){document.getElementById('gpan').classList.toggle('on');}
+
+// ══ STATS ══
+var SK=['weight','push','pull','sit','pace','swim','amrap'];
+function ids(){
+  var n=new Date(),p=new Date(n); p.setDate(n.getDate()-7);
+  var cd=document.getElementById('cd'); if(cd)cd.textContent=fd(n);
+  var pd=document.getElementById('pd'); if(pd)pd.textContent=fd(p);
+}
+function lst(){
+  var s=JSON.parse(localStorage.getItem('op_stats')||'{}');
+  for(var i=0;i<SK.length;i++){
+    var k=SK[i];
+    var ci=document.getElementById('c-'+k); var pi=document.getElementById('p-'+k);
+    if(ci&&s.c&&s.c[k]!=null)ci.value=s.c[k];
+    if(pi&&s.p&&s.p[k]!=null)pi.value=s.p[k];
+  }
+  udiff(); rh();
+  var map={weight:'sp-w',push:'sp-pu',pull:'sp-pl',sit:'sp-si',pace:'sp-pa'};
+  var st=JSON.parse(localStorage.getItem('op_stats')||'{}');
+  for(var k in map){var e=document.getElementById(map[k]);if(e&&st.c&&st.c[k])e.textContent=st.c[k];}
+  crank(); rst();
+}
+function svst(){
+  var c={},p={};
+  for(var i=0;i<SK.length;i++){
+    var k=SK[i];
+    var ci=document.getElementById('c-'+k); var pi=document.getElementById('p-'+k);
+    c[k]=ci?ci.value:''; p[k]=pi?pi.value:'';
+  }
+  localStorage.setItem('op_stats',JSON.stringify({c:c,p:p}));
+  var h=JSON.parse(localStorage.getItem('op_hist')||'[]');
+  var entry={date:new Date().toISOString()};
+  for(var k in c)entry[k]=c[k];
+  h.unshift(entry); if(h.length>365)h.pop();
+  localStorage.setItem('op_hist',JSON.stringify(h));
+  udiff(); rh(); lst(); ap('discipline',2);
+  var t=document.getElementById('tst'); if(t){t.style.display='flex';setTimeout(function(){t.style.display='none';},2200);}
+  var pull=parseInt(c.pull||'0'),push=parseInt(c.push||'0');
+  if(pull>=5&&push>=50)showH(HD.bt1,'BOSS TEST — PHASE 1 ผ่าน');
+  if(pull>=20&&push>=100)showH(HD.endA,'OPERATOR STATUS');
+}
+function cpst(){for(var i=0;i<SK.length;i++){var k=SK[i];var ci=document.getElementById('c-'+k);var pi=document.getElementById('p-'+k);if(ci&&pi)pi.value=ci.value;}udiff();}
+function clh(){localStorage.removeItem('op_hist');rh();}
+function udiff(){
+  var fl=[
+    {k:'w',id:'weight',inv:true,dec:1},{k:'pu',id:'push',inv:false,dec:0},
+    {k:'pl',id:'pull',inv:false,dec:0},{k:'si',id:'sit',inv:false,dec:0},
+    {k:'sw',id:'swim',inv:false,dec:0},{k:'am',id:'amrap',inv:false,dec:1}
+  ];
+  for(var i=0;i<fl.length;i++){
+    var f=fl[i];
+    var cvel=document.getElementById('c-'+f.id); var pvel=document.getElementById('p-'+f.id);
+    var dv=document.getElementById('d-'+f.k); var dc=document.getElementById('dc-'+f.k);
+    if(!dv)continue;
+    var cv=parseFloat(cvel&&cvel.value); var pv=parseFloat(pvel&&pvel.value);
+    if(isNaN(cv)){dv.textContent='—';dv.className='di-v nt';if(dc)dc.textContent='';continue;}
+    dv.textContent=cv.toFixed(f.dec);
+    if(!isNaN(pv)&&pv!==0){
+      var diff=cv-pv; var pct=((diff/pv)*100).toFixed(1);
+      var good=f.inv?diff<0:diff>0;
+      var cls=good?'up':diff===0?'nt':'dn';
+      dv.className='di-v '+cls;
+      if(dc){dc.className='di-c '+cls;dc.textContent=(diff>0?'+':'')+diff.toFixed(f.dec)+'('+pct+'%)';}
+    }
+  }
+}
+function rh(){
+  var h=JSON.parse(localStorage.getItem('op_hist')||'[]');
+  var c=document.getElementById('hl'); if(!c)return;
+  if(!h.length){c.innerHTML='<div style="font-family:var(--mono);font-size:.63em;color:var(--tx3);padding:9px;">// ยังไม่มีข้อมูล</div>';return;}
+  var html='';
+  for(var i=0;i<Math.min(h.length,20);i++){
+    var e=h[i];
+    html+='<div class="he"><div class="he-d">'+fd(new Date(e.date))+'</div>'
+      +'<div class="he-vs">'
+      +'<span class="he-v">น้ำหนัก '+(e.weight||'—')+'</span>'
+      +'<span class="he-v">Push '+(e.push||'—')+'</span>'
+      +'<span class="he-v">Pull '+(e.pull||'—')+'</span>'
+      +'<span class="he-v">Pace '+(e.pace||'—')+'</span>'
+      +'</div></div>';
+  }
+  c.innerHTML=html;
+}
+for(var _i=0;_i<SK.length;_i++){
+  (function(k){
+    var ci=document.getElementById('c-'+k); if(ci)ci.addEventListener('input',udiff);
+    var pi=document.getElementById('p-'+k); if(pi)pi.addEventListener('input',udiff);
+  })(SK[_i]);
+}
+
+// ══ SKILL TREE ══
+function rst(){
+  var pl=parseInt((document.getElementById('c-pull')&&document.getElementById('c-pull').value)||'0');
+  var nodes=[
+    {n:'Dead Hang 30 วินาที',m:true},
+    {n:'Dead Hang 60 วินาที',m:true},
+    {n:'Scapular Pull ×10',m:pl>=1},
+    {n:'Negative ×5 (5วิ/ครั้ง)',m:pl>=1},
+    {n:'Pull จริง ×1',m:pl>=1},
+    {n:'×5 ครั้ง',m:pl>=5},
+    {n:'×10 ครั้ง',m:pl>=10},
+    {n:'×15 ครั้ง',m:pl>=15},
+    {n:'×20 ★ MASTERY',m:pl>=20,f:true}
+  ];
+  var c=document.getElementById('skt'); if(!c)return;
+  var html='';
+  for(var i=0;i<nodes.length;i++){
+    var nd=nodes[i];
+    var col=nd.m?(nd.f?'var(--k2)':'var(--tx)'):'var(--tx3)';
+    var ic=nd.m?'◆':'◇'; var icol=nd.m?'var(--g3)':'var(--tx3)';
+    html+='<div class="sk-r">'
+      +'<span style="font-family:var(--mono);font-size:.82em;color:'+icol+';flex-shrink:0;">'+ic+'</span>'
+      +'<span style="font-size:.76em;color:'+col+';'+(nd.f?'font-weight:700;':'')+'"">'+nd.n+'</span>'
+      +'</div>';
+  }
+  c.innerHTML=html;
+}
+
+// ══ AAR ══
+function iaar(){
+  var ad=document.getElementById('aar-d'); if(ad)ad.textContent=new Date().toLocaleDateString('th-TH');
+  var dt=document.getElementById('rd'); if(!dt)return;
+  var h='';
+  for(var i=0;i<10;i++){
+    h+='<div class="rdot'+(i<resolveToday?' on':'')+'" onclick="sres('+(i+1)+')">'+( i+1)+'</div>';
+  }
+  dt.innerHTML=h;
+}
+function sres(v){
+  resolveToday=v;
+  var dots=document.querySelectorAll('#rd .rdot');
+  for(var i=0;i<dots.length;i++)dots[i].classList.toggle('on',i<v);
+  ap('resolve',v>=7?3:v>=5?1:v>=3?-1:-3);
+}
+function svaar(){
+  var aw=document.getElementById('aw'); var af=document.getElementById('af'); var ax=document.getElementById('ax');
+  var entry={date:new Date().toISOString(),week:currentWeek,well:aw?aw.value:'',fail:af?af.value:'',fix:ax?ax.value:'',resolve:resolveToday};
+  if(!entry.well&&!entry.fail)return;
+  var h=JSON.parse(localStorage.getItem('op_aar')||'[]');
+  h.unshift(entry); if(h.length>60)h.pop();
+  localStorage.setItem('op_aar',JSON.stringify(h));
+  ap('discipline',3); ap('adapt',1);
+  if(aw)aw.value=''; if(af)af.value=''; if(ax)ax.value='';
+  raar();
+  if(resolveToday<=3)showH(HD.rlow,'RESOLVE ต่ำ');
+}
+function raar(){
+  var h=JSON.parse(localStorage.getItem('op_aar')||'[]');
+  var c=document.getElementById('aarh'); if(!c)return;
+  if(!h.length){c.innerHTML='<div style="font-family:var(--mono);font-size:.63em;color:var(--tx3);padding:9px;">// ยังไม่มีรายงาน</div>';return;}
+  var html='';
+  for(var i=0;i<h.length;i++){
+    var e=h[i];
+    html+='<div class="aar-e">'
+      +'<span class="ae-d">สัปดาห์ '+e.week+' · '+fd(new Date(e.date))+'</span>'
+      +'<span class="ae-r">ความมุ่งมั่น '+e.resolve+'/10</span>'
+      +(e.well?'<div class="ae-g">✓ '+e.well+'</div>':'')
+      +(e.fail?'<div class="ae-b">✗ '+e.fail+'</div>':'')
+      +(e.fix?'<div class="ae-y">→ '+e.fix+'</div>':'')
+      +'</div>';
+  }
+  c.innerHTML=html;
+}
+
+// ══ MONTHLY REPORT ══
+function gl(v){if(v>=70)return['มีเสถียรภาพ','st'];if(v>=45)return['พอใช้ได้','md'];return['ต้องระวัง','cr'];}
+function genRep(){
+  var p=psych;
+  var lbls={resolve:'ความมุ่งมั่น',discipline:'ระเบียบวินัย',stress:'ทนกดดัน',adapt:'ปรับตัว',ego:'ควบคุมอีโก้'};
+  var risk='ปกติ'; var note='ยังไม่มีประเด็นวิกฤต\nทำตามโปรแกรม';
+  if(p.resolve<35&&p.discipline<35){risk='เสี่ยง Burnout';note='ความมุ่งมั่นและวินัยตกพร้อมกัน\nถ้าไม่หยุดพัก ระบบจะหยุดเอง';}
+  else if(p.ego<35){risk='เสี่ยง Overtraining';note='ควบคุมอีโก้ต่ำ\nคุณฝึกเพื่อพิสูจน์ตัวเอง\nนั่นไม่ใช่การฝึก';}
+  else if(p.stress<35){risk='Stress สะสม';note='ความทนต่อความกดดันต่ำ\nแนะนำ Recovery Week';}
+  var trait=document.getElementById('at'); var traitTxt=trait?trait.textContent:'—';
+  var attrsHtml='';
+  for(var k in lbls){
+    var r=gl(p[k]||50);
+    attrsHtml+='<div><div class="ra-l">'+lbls[k]+'</div><div class="ra-v '+r[1]+'">'+r[0]+'</div></div>';
+  }
+  attrsHtml+='<div><div class="ra-l">บุคลิกภาพ</div><div class="ra-v">'+traitTxt+'</div></div>';
+  attrsHtml+='<div><div class="ra-l">สัญญาณเตือน</div><div class="ra-v '+(risk==='ปกติ'?'st':'cr')+'">'+risk+'</div></div>';
+  var html='<div class="rep-card">'
+    +'<div class="rep-h"><span class="rep-t">รายงานประจำเดือน</span><span class="rep-d">สัปดาห์ '+currentWeek+' · '+new Date().toLocaleDateString('th-TH',{month:'long',year:'numeric'})+'</span></div>'
+    +'<div class="rep-attrs">'+attrsHtml+'</div>'
+    +'<div style="background:var(--bg2);border-top:1px solid var(--b1);padding:11px;margin:-14px;margin-top:12px;border-radius:0 0 6px 6px;">'
+    +'<div style="font-family:var(--mono);font-size:.53em;color:var(--tx3);letter-spacing:2px;margin-bottom:4px;">// HANDLER</div>'
+    +'<div style="font-family:var(--hd);font-size:.88em;color:var(--tx);font-weight:300;line-height:1.6;">"'+note.replace(/\n/g,'<br>')+'"</div>'
+    +'</div></div>';
+  var rep=document.getElementById('rep'); if(rep)rep.innerHTML=html;
+  if(risk!=='ปกติ')showH(note,'รายงานประจำเดือน — '+risk);
+}
+
+// ══ AI ASSESSMENT ══
+function runAI(){
+  var btn=document.getElementById('ai-btn');
+  var load=document.getElementById('ai-load');
+  var res=document.getElementById('ai-res');
+  btn.disabled=true; load.style.display='block'; res.classList.remove('on');
+  var stats=JSON.parse(localStorage.getItem('op_stats')||'{}');
+  var sc=stats.c||{}; var sp2=stats.p||{};
+  var aarH=JSON.parse(localStorage.getItem('op_aar')||'[]').slice(0,3);
+  var aarSum='';
+  for(var i=0;i<aarH.length;i++){aarSum+='[W'+aarH[i].week+': ดี="'+aarH[i].well+'", พลาด="'+aarH[i].fail+'"] ';}
+  if(!aarSum)aarSum='ไม่มี';
+  var prompt='คุณคือ Handler โค้ชทหารที่พูดตรงไม่ปลอบ\n\n'
+    +'ข้อมูลผู้ฝึก:\n'
+    +'- สัปดาห์ที่: '+currentWeek+'/52 (เฟส '+cPhase+')\n'
+    +'- สถิติ: น้ำหนัก '+(sc.weight||'?')+'กก, Push '+(sc.push||'?')+', Pull '+(sc.pull||'?')+', Sit-up '+(sc.sit||'?')+', เพซ '+(sc.pace||'?')+'\n'
+    +'- ก่อนหน้า: Push '+(sp2.push||'?')+', Pull '+(sp2.pull||'?')+', น้ำหนัก '+(sp2.weight||'?')+'\n'
+    +'- จิตใจ: ความมุ่งมั่น '+psych.resolve+', วินัย '+psych.discipline+', ทนกดดัน '+psych.stress+', ปรับตัว '+psych.adapt+', อีโก้ '+psych.ego+'\n'
+    +'- AAR: '+aarSum+'\n\n'
+    +'วิเคราะห์และออกแบบตารางสัปดาห์ '+(currentWeek+1)+'\n'
+    +'ตอบเป็น JSON เท่านั้น ไม่มีข้อความอื่น:\n'
+    +'{"assessment":{"overall":"ประเมิน 2-3 ประโยค","push_status":"ok|warn|crit","pull_status":"ok|warn|crit","cardio_status":"ok|warn|crit","psych_status":"ok|warn|crit","push_note":"","pull_note":"","cardio_note":"","psych_note":""},'
+    +'"next_week":{"theme":"ธีม","handler_note":"Handler พูด 2 ประโยค",'
+    +'"schedule":[{"day":"D1","type":"Push","target":"เป้า","volume":"vol","change":"up|down|same","reason":"เหตุผล"},{"day":"D2","type":"วิ่ง","target":"เป้า","volume":"vol","change":"up|down|same","reason":""},{"day":"D3","type":"Pull","target":"เป้า","volume":"vol","change":"up|down|same","reason":""},{"day":"D4","type":"Grinder","target":"เป้า","volume":"vol","change":"up|down|same","reason":""},{"day":"พัก","type":"Recovery","target":"recovery","volume":"เบา","change":"same","reason":""}],'
+    +'"focus_this_week":"จุดสำคัญ 1 อย่าง"}}';
+  fetch('https://api.anthropic.com/v1/messages',{
+    method:'POST',
+    headers:{'Content-Type':'application/json'},
+    body:JSON.stringify({model:'claude-sonnet-4-20250514',max_tokens:1000,messages:[{role:'user',content:prompt}]})
+  }).then(function(r){return r.json();}).then(function(data){
+    var text='';
+    if(data.content){for(var i=0;i<data.content.length;i++){if(data.content[i].text)text+=data.content[i].text;}}
+    text=text.replace(/```json|```/g,'').trim();
+    var d=JSON.parse(text);
+    renderAIResult(d);
+  }).catch(function(e){
+    res.innerHTML='<div style="font-family:var(--mono);font-size:.66em;color:var(--rd3);padding:11px;">// เกิดข้อผิดพลาด — ตรวจสอบการเชื่อมต่อ</div>';
+    res.classList.add('on');
+  }).finally(function(){
+    btn.disabled=false; load.style.display='none';
+  });
+}
+function renderAIResult(d){
+  var a=d.assessment; var n=d.next_week;
+  var sc={'ok':'ag-ok','warn':'ag-warn','crit':'ag-crit'};
+  var ci={'up':'▲','down':'▼','same':'→'};
+  var scHtml='<div class="ag-grid">'
+    +'<div class="ag"><div class="ag-l">Push</div><div class="ag-v '+(sc[a.push_status]||'ag-ok')+'">'+a.push_note+'</div></div>'
+    +'<div class="ag"><div class="ag-l">Pull</div><div class="ag-v '+(sc[a.pull_status]||'ag-ok')+'">'+a.pull_note+'</div></div>'
+    +'<div class="ag"><div class="ag-l">Cardio</div><div class="ag-v '+(sc[a.cardio_status]||'ag-ok')+'">'+a.cardio_note+'</div></div>'
+    +'<div class="ag"><div class="ag-l">จิตใจ</div><div class="ag-v '+(sc[a.psych_status]||'ag-ok')+'">'+a.psych_note+'</div></div>'
+    +'</div>';
+  var schedHtml='<div class="tw"><table><thead><tr><th>วัน</th><th>เป้าหมาย</th><th>Volume</th><th>เปลี่ยน</th></tr></thead><tbody>';
+  if(n.schedule){
+    for(var i=0;i<n.schedule.length;i++){
+      var s=n.schedule[i];
+      schedHtml+='<tr><td class="td-k">'+s.day+'<br><small style="font-family:var(--mono);font-size:.82em;color:var(--tx2)">'+s.type+'</small></td>'
+        +'<td>'+s.target+'</td><td>'+s.volume+'</td>'
+        +'<td>'+(ci[s.change]||'→')+' <small style="font-family:var(--mono);font-size:.78em;color:var(--tx3)">'+s.reason+'</small></td></tr>';
+    }
+  }
+  schedHtml+='</tbody></table></div>';
+  var html='<div class="ai-sec"><div class="ai-sec-t">ภาพรวม</div><div class="ai-txt">'+a.overall+'</div></div>'
+    +scHtml
+    +'<div class="ai-sec"><div class="ai-sec-t">ตารางสัปดาห์ '+(currentWeek+1)+' — '+n.theme+'</div>'+schedHtml+'</div>'
+    +'<div class="ai-sec"><div class="ai-sec-t">จุดสำคัญ</div><div style="background:rgba(107,132,74,.08);border-left:3px solid var(--olive);padding:9px 12px;border-radius:0 4px 4px 0;font-size:.8em;line-height:1.6;">'+n.focus_this_week+'</div></div>'
+    +'<div style="background:var(--bg2);border-top:1px solid var(--b1);padding:11px;margin:-14px;margin-top:11px;border-radius:0 0 6px 6px;">'
+    +'<div style="font-family:var(--mono);font-size:.52em;color:var(--tx3);letter-spacing:2px;margin-bottom:4px;">// HANDLER</div>'
+    +'<div style="font-family:var(--hd);font-size:.88em;color:var(--tx);font-weight:300;line-height:1.6;">"'+n.handler_note+'"</div>'
+    +'</div>';
+  var res=document.getElementById('ai-res'); if(res){res.innerHTML=html;res.classList.add('on');}
+  if(n.handler_note)showH(n.handler_note,'AI ASSESSMENT — W'+(currentWeek+1));
+}
+
+// ══ WATER TRACKER ══
+function recalcW(){
+  var bw=parseFloat(document.getElementById('w-bw').value||'96');
+  wGoal=Math.round(bw*35);
+  var e=document.getElementById('w-gn'); if(e)e.textContent=wGoal.toLocaleString();
+  var e2=document.getElementById('w-gl'); if(e2)e2.textContent=(wGoal/1000).toFixed(2);
+  var e3=document.getElementById('w-glbl'); if(e3)e3.textContent='เป้า: '+wGoal.toLocaleString()+' มล./วัน';
+  localStorage.setItem('op_w_goal',wGoal);
+  localStorage.setItem('op_w_bw',bw);
+  renderW();
+}
+function setWU(u){
+  wUnit=u;
+  var ml=document.getElementById('wml'); if(ml)ml.classList.toggle('on',u==='ml');
+  var ltr=document.getElementById('wltr'); if(ltr)ltr.classList.toggle('on',u==='l');
+}
+function addW(ml){
+  var today=new Date().toDateString();
+  var log=JSON.parse(localStorage.getItem('op_wlog_'+today)||'[]');
+  log.push({ml:ml,time:new Date().toLocaleTimeString('th-TH',{hour:'2-digit',minute:'2-digit'})});
+  localStorage.setItem('op_wlog_'+today,JSON.stringify(log));
+  var total=0; for(var i=0;i<log.length;i++)total+=log[i].ml;
+  var whist=JSON.parse(localStorage.getItem('op_w_hist')||'{}');
+  whist[today]=total; localStorage.setItem('op_w_hist',JSON.stringify(whist));
+  renderW();
+}
+function addWcust(){
+  var v=parseFloat(document.getElementById('w-cust').value||'0');
+  if(!v||v<=0)return;
+  var ml=wUnit==='l'?Math.round(v*1000):Math.round(v);
+  addW(ml); document.getElementById('w-cust').value='';
+}
+function delW(idx){
+  var today=new Date().toDateString();
+  var log=JSON.parse(localStorage.getItem('op_wlog_'+today)||'[]');
+  log.splice(idx,1);
+  localStorage.setItem('op_wlog_'+today,JSON.stringify(log));
+  var total=0; for(var i=0;i<log.length;i++)total+=log[i].ml;
+  var whist=JSON.parse(localStorage.getItem('op_w_hist')||'{}');
+  whist[today]=total; localStorage.setItem('op_w_hist',JSON.stringify(whist));
+  renderW();
+}
+function resetW(){
+  var today=new Date().toDateString();
+  localStorage.removeItem('op_wlog_'+today);
+  var whist=JSON.parse(localStorage.getItem('op_w_hist')||'{}');
+  whist[today]=0; localStorage.setItem('op_w_hist',JSON.stringify(whist));
+  renderW();
+}
+function renderW(){
+  var today=new Date().toDateString();
+  var log=JSON.parse(localStorage.getItem('op_wlog_'+today)||'[]');
+  var total=0; for(var i=0;i<log.length;i++)total+=log[i].ml;
+  var pct=Math.min(100,Math.round(total/wGoal*100));
+  var ring=document.getElementById('w-ring');
+  if(ring){
+    var off=W_CIRC*(1-pct/100);
+    ring.style.strokeDashoffset=off;
+    ring.setAttribute('stroke',pct>=100?'#78cc55':pct>=60?'#50a0d0':'#c84840');
+  }
+  var wp=document.getElementById('w-pct'); if(wp)wp.textContent=pct+'%';
+  var wt=document.getElementById('w-tot'); if(wt)wt.textContent=total>=1000?(total/1000).toFixed(2)+' ลิตร':total+' มล.';
+  var wd=document.getElementById('w-done'); if(wd)wd.classList.toggle('on',pct>=100);
+  var lc=document.getElementById('w-log');
+  if(lc){
+    if(!log.length){lc.innerHTML='<div style="font-family:var(--mono);font-size:.63em;color:var(--tx3);padding:7px 0;">// ยังไม่มีบันทึก</div>';return;}
+    var html='';
+    for(var i=log.length-1;i>=0;i--){
+      var e=log[i];
+      var bpct=Math.min(100,e.ml/wGoal*100*4);
+      var lbl=e.ml>=1000?(e.ml/1000).toFixed(1)+'L':e.ml+'มล.';
+      html+='<div class="wle">'
+        +'<span class="wle-t">'+e.time+'</span>'
+        +'<span class="wle-a">'+lbl+'</span>'
+        +'<div class="wle-bg"><div class="wle-fill" style="width:'+bpct+'%"></div></div>'
+        +'<button class="wle-del" onclick="delW('+i+')">✕</button>'
+        +'</div>';
+    }
+    lc.innerHTML=html;
+  }
+  // stats
+  var whist=JSON.parse(localStorage.getItem('op_w_hist')||'{}');
+  var last7=[]; var d=new Date();
+  for(var i=0;i<7;i++){var k=new Date(d);k.setDate(d.getDate()-i);var v=whist[k.toDateString()];if(v)last7.push(Number(v));}
+  var avg7=last7.length?Math.round(last7.reduce(function(a,b){return a+b;},0)/last7.length):0;
+  var allVals=[]; for(var k in whist){if(whist[k])allVals.push(Number(whist[k]));}
+  var best=allVals.length?Math.max.apply(null,allVals):0;
+  var streak=0; var dd=new Date();
+  for(var i=0;i<60;i++){var ks=dd.toDateString();if(whist[ks]&&whist[ks]>=wGoal)streak++;else if(i>0)break;dd.setDate(dd.getDate()-1);}
+  var a7=document.getElementById('w-avg7'); if(a7)a7.textContent=avg7>=1000?(avg7/1000).toFixed(1)+'L':avg7||'—';
+  var ws=document.getElementById('w-streak'); if(ws)ws.textContent=streak;
+  var wb=document.getElementById('w-best'); if(wb)wb.textContent=best>=1000?(best/1000).toFixed(1)+'L':best||'—';
+}
+function loadWater(){
+  wGoal=parseInt(localStorage.getItem('op_w_goal')||'3360');
+  var bw=parseFloat(localStorage.getItem('op_w_bw')||'96');
+  var bwEl=document.getElementById('w-bw'); if(bwEl)bwEl.value=bw;
+  var gnEl=document.getElementById('w-gn'); if(gnEl)gnEl.textContent=wGoal.toLocaleString();
+  var glEl=document.getElementById('w-gl'); if(glEl)glEl.textContent=(wGoal/1000).toFixed(2);
+  var gLbl=document.getElementById('w-glbl'); if(gLbl)gLbl.textContent='เป้า: '+wGoal.toLocaleString()+' มล./วัน';
+  renderW();
+}
+
+// ══ GRAPHS — pure SVG, zero dependencies ══
+var gMetric='pull', gPeriod=7;
+var GM_CFG={
+  pull:{lbl:'Pull-up (ครั้ง)',col:'#78cc55',key:'pull',unit:'ครั้ง'},
+  push:{lbl:'Push-up (ครั้ง)',col:'#d4be72',key:'push',unit:'ครั้ง'},
+  weight:{lbl:'น้ำหนัก (กก.)',col:'#c84840',key:'weight',unit:'กก.'},
+  sit:{lbl:'Sit-up (ครั้ง)',col:'#8aa05e',key:'sit',unit:'ครั้ง'},
+  water:{lbl:'น้ำดื่ม (มล.)',col:'#50a0d0',key:'_water',unit:'มล.'}
+};
+function setGM(m,el){
+  gMetric=m;
+  var tabs=document.querySelectorAll('.gtab');
+  for(var i=0;i<tabs.length;i++)tabs[i].classList.remove('on');
+  el.classList.add('on');
+  renderGraphs();
+}
+function setGP(p,el){
+  gPeriod=p;
+  var pers=document.querySelectorAll('.gper');
+  for(var i=0;i<pers.length;i++)pers[i].classList.remove('on');
+  el.classList.add('on');
+  renderGraphs();
+}
+function getGData(){
+  var hist=JSON.parse(localStorage.getItem('op_hist')||'[]');
+  var whist=JSON.parse(localStorage.getItem('op_w_hist')||'{}');
+  var cfg=GM_CFG[gMetric];
+  var now=new Date(); var labels=[]; var data=[];
+  for(var i=gPeriod-1;i>=0;i--){
+    var d=new Date(now); d.setDate(d.getDate()-i);
+    labels.push(d.toLocaleDateString('th-TH',{day:'numeric',month:'short'}));
+    if(gMetric==='water'){
+      var wv=whist[d.toDateString()]; data.push(wv!=null?Number(wv):null);
+    } else {
+      var iso=d.toISOString().substring(0,10); var found=null;
+      for(var j=0;j<hist.length;j++){if(hist[j].date&&hist[j].date.indexOf(iso)===0){found=hist[j];break;}}
+      data.push(found?parseFloat(found[cfg.key])||null:null);
+    }
+  }
+  return {labels:labels,data:data};
+}
+function drawLineSVG(svgId,labels,data,col,unit){
+  var svg=document.getElementById(svgId); if(!svg)return;
+  var W=360,H=180,padL=38,padR=10,padT=10,padB=30;
+  var iW=W-padL-padR, iH=H-padT-padB;
+  var valid=[]; for(var i=0;i<data.length;i++){if(data[i]!=null)valid.push(data[i]);}
+  if(!valid.length){svg.innerHTML='<text x="180" y="95" text-anchor="middle" fill="#404038" font-size="12" font-family="Share Tech Mono,monospace">// ยังไม่มีข้อมูล</text>';return;}
+  var mn=Math.min.apply(null,valid), mx=Math.max.apply(null,valid);
+  var pad=(mx-mn)*0.15||1; mn=mn-pad; mx=mx+pad;
+  var n=data.length;
+  function px(i){return padL+iW*i/(n>1?n-1:1);}
+  function py(v){return padT+iH-(iH*(v-mn)/(mx-mn));}
+  var html='';
+  // y grid + labels
+  for(var g=0;g<=4;g++){
+    var gy=padT+iH*(1-g/4); var gv=(mn+(mx-mn)*g/4);
+    html+='<line x1="'+padL+'" y1="'+gy.toFixed(1)+'" x2="'+(W-padR)+'" y2="'+gy.toFixed(1)+'" stroke="rgba(56,70,47,.35)" stroke-width="1"/>';
+    html+='<text x="'+(padL-4)+'" y="'+(gy+4).toFixed(1)+'" text-anchor="end" fill="#404038" font-size="9" font-family="Share Tech Mono,monospace">'+gv.toFixed(1)+'</text>';
+  }
+  // area fill path
+  var apts='M '+px(0)+' '+(padT+iH);
+  for(var i=0;i<n;i++){if(data[i]!=null)apts+=' L '+px(i).toFixed(1)+' '+py(data[i]).toFixed(1);}
+  apts+=' L '+px(n-1)+' '+(padT+iH)+' Z';
+  html+='<path d="'+apts+'" fill="'+col+'" opacity="0.12"/>';
+  // line
+  var pts=''; var first=true;
+  for(var i=0;i<n;i++){
+    if(data[i]!=null){pts+=(first?'M':'L')+' '+px(i).toFixed(1)+' '+py(data[i]).toFixed(1)+' ';first=false;}
+  }
+  html+='<path d="'+pts+'" fill="none" stroke="'+col+'" stroke-width="2.5" stroke-linejoin="round"/>';
+  // dots + x labels
+  var step=Math.ceil(n/7);
+  for(var i=0;i<n;i++){
+    if(data[i]!=null){
+      html+='<circle cx="'+px(i).toFixed(1)+'" cy="'+py(data[i]).toFixed(1)+'" r="3.5" fill="'+col+'"/>';
+    }
+    if(i%step===0||i===n-1){
+      var shortLbl=labels[i]||'';
+      html+='<text x="'+px(i).toFixed(1)+'" y="'+(H-5)+'" text-anchor="middle" fill="#404038" font-size="9" font-family="Share Tech Mono,monospace">'+shortLbl+'</text>';
+    }
+  }
+  svg.innerHTML=html;
+}
+function drawBarSVG(svgId,labels,data,goal,col){
+  var svg=document.getElementById(svgId); if(!svg)return;
+  var W=360,H=160,padL=38,padR=10,padT=8,padB=26;
+  var iW=W-padL-padR, iH=H-padT-padB;
+  var n=data.length; if(!n)return;
+  var mx=Math.max.apply(null,data); if(goal&&goal>mx)mx=goal; if(!mx)mx=1;
+  var bw=Math.floor(iW/n*0.65), gap=(iW-bw*n)/(n+1);
+  var html='';
+  // y grid
+  for(var g=0;g<=4;g++){
+    var gy=padT+iH*(1-g/4);
+    html+='<line x1="'+padL+'" y1="'+gy.toFixed(1)+'" x2="'+(W-padR)+'" y2="'+gy.toFixed(1)+'" stroke="rgba(56,70,47,.3)" stroke-width="1"/>';
+    html+='<text x="'+(padL-3)+'" y="'+(gy+4).toFixed(1)+'" text-anchor="end" fill="#404038" font-size="9" font-family="Share Tech Mono,monospace">'+Math.round(mx*g/4/1000*10)/10+'L</text>';
+  }
+  // bars
+  for(var i=0;i<n;i++){
+    var x=padL+gap+(bw+gap)*i; var v=data[i]||0;
+    var bh=iH*(v/mx); var by=padT+iH-bh;
+    var bc=goal&&v>=goal?col:'rgba(80,160,208,.32)';
+    html+='<rect x="'+x.toFixed(1)+'" y="'+by.toFixed(1)+'" width="'+bw+'" height="'+bh.toFixed(1)+'" fill="'+bc+'" rx="3"/>';
+    html+='<text x="'+(x+bw/2).toFixed(1)+'" y="'+(H-6)+'" text-anchor="middle" fill="#404038" font-size="9" font-family="Share Tech Mono,monospace">'+labels[i]+'</text>';
+  }
+  // goal line
+  if(goal&&goal<=mx){
+    var gy2=(padT+iH-iH*(goal/mx)).toFixed(1);
+    html+='<line x1="'+padL+'" y1="'+gy2+'" x2="'+(W-padR)+'" y2="'+gy2+'" stroke="rgba(184,164,90,.6)" stroke-width="1.5" stroke-dasharray="5,4"/>';
+    html+='<text x="'+(W-padR-2)+'" y="'+(parseFloat(gy2)-3)+'" text-anchor="end" fill="rgba(184,164,90,.8)" font-size="9" font-family="Share Tech Mono,monospace">เป้า</text>';
+  }
+  svg.innerHTML=html;
+}
+function renderGraphs(){
+  var cfg=GM_CFG[gMetric];
+  var lbl=document.getElementById('g-lbl'); if(lbl)lbl.textContent=cfg.lbl.toUpperCase()+' ตามเวลา';
+  var gd=getGData(); var labels=gd.labels; var data=gd.data;
+  drawLineSVG('perf-svg',labels,data,cfg.col,cfg.unit);
+  // summary
+  var valid=[]; for(var i=0;i<data.length;i++){if(data[i]!=null)valid.push(data[i]);}
+  var dec=gMetric==='weight'?1:0;
+  var latest=valid.length?valid[valid.length-1]:null;
+  var prev=valid.length>1?valid[valid.length-2]:null;
+  var mx=valid.length?Math.max.apply(null,valid):null;
+  var avg=valid.length?valid.reduce(function(a,b){return a+b;},0)/valid.length:null;
+  var trend=latest!=null&&prev!=null?latest-prev:null;
+  var isWt=gMetric==='weight';
+  var tgood=trend!=null?(isWt?trend<0:trend>0):null;
+  var summ=document.getElementById('g-summ');
+  if(summ){
+    var latS=latest!=null?latest.toFixed(dec):'—';
+    var mxS=mx!=null?mx.toFixed(dec):'—';
+    var avgS=avg!=null?avg.toFixed(dec):'—';
+    var tHtml=trend!=null?'<div class="gs-c '+(tgood?'up':'dn')+'">'+(trend>0?'+':'')+trend.toFixed(dec)+'</div>':'';
+    summ.innerHTML='<div class="gs"><div class="gs-v">'+latS+'</div><div class="gs-l">ล่าสุด</div>'+tHtml+'</div>'
+      +'<div class="gs"><div class="gs-v '+(valid.length?'up':'')+'">'+mxS+'</div><div class="gs-l">สูงสุด</div></div>'
+      +'<div class="gs"><div class="gs-v">'+avgS+'</div><div class="gs-l">เฉลี่ย</div></div>';
+  }
+  // water bar chart
+  var whist=JSON.parse(localStorage.getItem('op_w_hist')||'{}');
+  var wlabels=[]; var wdata=[]; var now=new Date();
+  for(var i=6;i>=0;i--){var d=new Date(now);d.setDate(d.getDate()-i);wlabels.push(d.toLocaleDateString('th-TH',{day:'numeric',month:'short'}));wdata.push(whist[d.toDateString()]||0);}
+  drawBarSVG('water-svg',wlabels,wdata,wGoal,'#50a0d0');
+  // SF compare
+  var stats=JSON.parse(localStorage.getItem('op_stats')||'{}'); var sc=stats.c||{};
+  var rows=[
+    {lbl:'Pull-up',cur:sc.pull||0,tgt:'20+'},
+    {lbl:'Push-up',cur:sc.push||0,tgt:'100+'},
+    {lbl:'Sit-up',cur:sc.sit||0,tgt:'100'},
+    {lbl:'เพซ',cur:sc.pace||'—',tgt:'4:00'}
+  ];
+  var sfcmp=document.getElementById('sf-cmp');
+  if(sfcmp){
+    var h='';
+    for(var i=0;i<rows.length;i++){
+      h+='<div class="sf-c"><div class="sf-c-l">'+rows[i].lbl+'</div><div class="sf-c-v">'+rows[i].cur+'</div><div class="sf-c-s">เป้า: '+rows[i].tgt+'</div></div>';
+    }
+    sfcmp.innerHTML=h;
+  }
+}
+
+// ══ EVENTS ══
+var EVENTS={
+  1:[
+    {id:'F01',title:'ลุกไม่ขึ้น',desc:'นาฬิกาดัง ร่างกายหนักกว่าปกติ',opts:[{txt:'ลุกทันที',ap:{discipline:2},pos:true},{txt:'กด Snooze',ap:{discipline:-2},pos:false}]},
+    {id:'F02',title:'มือเริ่มชา',desc:'Dead Hang ครบ 40 วินาที grip เริ่มหลุด',opts:[{txt:'ทนอีก 10 วินาที',ap:{resolve:2},pos:true},{txt:'ปล่อย',ap:{resolve:-1},pos:false}]},
+    {id:'F03',title:'วิ่งน่าเบื่อ',desc:'Zone 2 นาทีที่ 25 ก้าวซ้ำ ก้าวซ้ำ',opts:[{txt:'รักษา pace',ap:{discipline:2},pos:true},{txt:'เร่งให้จบเร็ว',ap:{ego:-1},pos:false}]},
+    {id:'F04',title:'ฝนตก',desc:'พื้นลื่น ไม่มีเหตุผลดีพอจะออกไปวิ่ง',opts:[{txt:'ออกไปวิ่ง',ap:{resolve:3},pos:true},{txt:'เลื่อน',ap:{discipline:-2},pos:false}]},
+    {id:'F05',title:'Deload น้อยเกินไป',desc:'สัปดาห์ Deload ระบบลด volume แต่ยังไหวอีก',opts:[{txt:'ทำตามโปรแกรม',ap:{ego:2},pos:true},{txt:'เพิ่มเซ็ตเอง',ap:{ego:-2},pos:false}]}
+  ],
+  2:[
+    {id:'S01',title:'Interval พัง',desc:'4x400ม. รอบ 3 ขาเริ่ม burn split พัง',opts:[{txt:'รักษา split',ap:{stress:3},pos:true},{txt:'ชะลอ',ap:{resolve:-2},pos:false}]},
+    {id:'S02',title:'Sleep Debt',desc:'นอนน้อยกว่า 6 ชม. 3 คืนติด',opts:[{txt:'เปิด Recovery Mode',ap:{adapt:2},pos:true},{txt:'ฝึกเต็มเหมือนเดิม',ap:{stress:-2},pos:false}]},
+    {id:'S03',title:'PR ไม่ตั้งใจ',desc:'วันธรรมดา pull ได้ดีกว่าเป้า',opts:[{txt:'บันทึกแล้วจบตามแผน',ap:{ego:2},pos:true},{txt:'พยายามต่อให้ได้มากขึ้น',ap:{ego:-2},pos:false}]},
+    {id:'S04',title:'Grinder ทรุด',desc:'AMRAP นาทีที่ 24 ทุก rep หนักกว่าปกติ',opts:[{txt:'เคลื่อนต่อช้าๆ',ap:{resolve:3},pos:true},{txt:'หยุดพักยาว',ap:{resolve:-2},pos:false}]}
+  ],
+  3:[
+    {id:'P01',title:'40-Minute Wall',desc:'AMRAP นาทีที่ 31 ทุก rep รู้สึกเหมือนครั้งสุดท้าย',opts:[{txt:'เคลื่อนต่อไม่หยุด',ap:{resolve:4},pos:true},{txt:'ล้มเลิก',ap:{resolve:-4},pos:false}]},
+    {id:'P02',title:'เสียงในหัว',desc:'เสียงบอกให้หยุดตอน fatigue สูงสุด',opts:[{txt:'เพิกเฉย เคลื่อนต่อ',ap:{resolve:5},pos:true},{txt:'เชื่อเสียงนั้น',ap:{resolve:-5},pos:false}]},
+    {id:'P03',title:'48h ไม่ได้นอน',desc:'Sleep restriction นอนน้อยกว่า 4 ชม. 2 คืน',opts:[{txt:'ลด intensity 10%',ap:{discipline:2},pos:true},{txt:'ฝืนเต็ม',ap:{ego:-2,stress:-2},pos:false}]},
+    {id:'P04',title:'Handler เงียบ',desc:'ผลงานดีที่สุดใน 3 เดือน แต่ไม่มี feedback',opts:[{txt:'ยอมรับ ทำต่อ',ap:{ego:2},pos:true},{txt:'พิสูจน์เกินแผน',ap:{ego:-2},pos:false}]}
+  ]
+};
+function checkEvents(){
+  if(evActive)return;
+  var pool=EVENTS[cPhase]||EVENTS[1];
+  var seen=JSON.parse(localStorage.getItem('op_ev_seen')||'[]');
+  var unseen=[];
+  for(var i=0;i<pool.length;i++){if(seen.indexOf(pool[i].id)<0)unseen.push(pool[i]);}
+  if(!unseen.length||Math.random()>0.3)return;
+  showEvent(unseen[Math.floor(Math.random()*unseen.length)]);
+}
+function showEvent(ev){
+  evActive=true; currentEv=ev;
+  document.getElementById('ev-tag').textContent='// เหตุการณ์ · Phase '+cPhase;
+  document.getElementById('ev-ttl').textContent=ev.title;
+  document.getElementById('ev-desc').textContent=ev.desc;
+  var oc=document.getElementById('ev-opts'); var html='';
+  for(var i=0;i<ev.opts.length;i++){
+    var o=ev.opts[i];
+    html+='<button class="ev-opt" onclick="chooseEv('+i+')">'
+      +'<span>'+o.txt+'</span>'
+      +'<span class="ev-opt-im '+(o.pos?'up':'dn')+'">'+( o.pos?'▲ ':' ▼ ')+'impact</span>'
+      +'</button>';
+  }
+  oc.innerHTML=html;
+  document.getElementById('ev-mod').classList.add('on');
+}
+function chooseEv(idx){
+  if(!currentEv)return;
+  var o=currentEv.opts[idx];
+  if(o&&o.ap){for(var k in o.ap)ap(k,o.ap[k]);}
+  var seen=JSON.parse(localStorage.getItem('op_ev_seen')||'[]');
+  if(seen.indexOf(currentEv.id)<0)seen.push(currentEv.id);
+  localStorage.setItem('op_ev_seen',JSON.stringify(seen));
+  document.getElementById('ev-mod').classList.remove('on');
+  evActive=false; currentEv=null;
+}
+
+// ══ NAV ══
+function showPg(id,el){
+  var pgs=document.querySelectorAll('.pg'); for(var i=0;i<pgs.length;i++)pgs[i].classList.remove('on');
+  var nbs=document.querySelectorAll('.nb'); for(var i=0;i<nbs.length;i++)nbs[i].classList.remove('on');
+  var pg=document.getElementById('p-'+id); if(pg)pg.classList.add('on');
+  if(el)el.classList.add('on');
+  var gfab=document.getElementById('gfab'); if(gfab)gfab.classList.toggle('on',id==='wk');
+  var gpan=document.getElementById('gpan'); if(id!=='wk'&&gpan)gpan.classList.remove('on');
+  closeMore();
+  if(id==='prof'){rp();ct();rst();}
+  if(id==='intel')genRep();
+  if(id==='water')renderW();
+  if(id==='graph')renderGraphs();
+}
+function toggleMore(){var m=document.getElementById('more-menu');m.style.display=m.style.display==='none'?'block':'none';}
+function closeMore(){var m=document.getElementById('more-menu');if(m)m.style.display='none';}
+
+// ══ INIT ══
+window.addEventListener('load',function(){
+  if(localStorage.getItem('op_frac')==='1'){fracActive=true;document.body.classList.add('fracture');}
+  rw(); rdsel(); ldwk(); lgtg(); lst(); rp(); ct(); ids(); iaar(); raar(); rst(); loadWater();
+  if(!localStorage.getItem('op_intro')){
+    setTimeout(function(){showH(HD.init,'INITIAL CONTACT');localStorage.setItem('op_intro','1');},1200);
+  }
+});
+</script>
+
+<script>
+if('serviceWorker' in navigator){
+  window.addEventListener('load', function(){
+    navigator.serviceWorker.register('./sw.js').then(function(reg){
+      console.log('SW registered');
+    }).catch(function(e){
+      console.log('SW failed:', e);
+    });
+  });
+}
+</script>
+</body>
+</html>

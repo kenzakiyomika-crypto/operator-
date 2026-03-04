@@ -1,0 +1,25 @@
+{
+  "name": "OPERATOR PROTOCOL",
+  "short_name": "OPERATOR",
+  "description": "SF Training Protocol",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#070906",
+  "theme_color": "#070906",
+  "orientation": "portrait-primary",
+  "icons": [
+    {
+      "src": "icon.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "icon.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
